@@ -27,11 +27,35 @@ const fillerLists: FillerList[] = [
   { id: 'filler-c', name: 'Station IDs', contentCount: 2 },
 ];
 
-const renderDialog = (selectedChannelIds = ['channel-1', 'channel-2']) => {
+const folderLists: FillerList[] = [
+  {
+    id: 'acme',
+    name: 'Commercial · Acme',
+    contentCount: 3,
+    sourceFolder: 'commercials/Acme',
+  },
+  {
+    id: 'globex',
+    name: 'Commercial · Globex',
+    contentCount: 2,
+    sourceFolder: 'commercials/Globex',
+  },
+  {
+    id: 'kids',
+    name: 'Ident · Sky Kids',
+    contentCount: 1,
+    sourceFolder: 'idents/Sky Kids',
+  },
+];
+
+const renderDialog = (
+  selectedChannelIds = ['channel-1', 'channel-2'],
+  lists = fillerLists,
+) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  queryClient.setQueryData(fillerListsQuery().queryKey, fillerLists);
+  queryClient.setQueryData(fillerListsQuery().queryKey, lists);
   return renderWithProviders(
     <BulkAssignFillersDialog
       open
@@ -56,7 +80,7 @@ describe('BulkAssignFillersDialog', () => {
     await user.click(screen.getByText('Station IDs'));
     await user.click(screen.getByText('Trailers'));
 
-    const [bumpersCooldown] = screen.getAllByLabelText('Cooldown (s)');
+    const [, bumpersCooldown] = screen.getAllByLabelText('Cooldown (s)');
     if (!bumpersCooldown) {
       throw new Error('Expected a cooldown field for Bumpers');
     }
@@ -135,6 +159,49 @@ describe('BulkAssignFillersDialog', () => {
     expect(
       screen.getByText(/Deselect 2 channels to continue/),
     ).toBeInTheDocument();
+  });
+
+  test('selects every list of a tab and gives them the same settings', async () => {
+    const { user } = renderDialog(['channel-1'], folderLists);
+
+    await user.click(screen.getByRole('button', { name: 'Select all shown' }));
+    const [sharedCooldown] = screen.getAllByLabelText('Cooldown (s)');
+    if (!sharedCooldown) {
+      throw new Error('Expected the shared cooldown field');
+    }
+    await user.clear(sharedCooldown);
+    await user.type(sharedCooldown, '120');
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Apply weight and cooldown to shown',
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: /Apply to/ }));
+
+    expect(mutate).toHaveBeenCalledWith({
+      body: {
+        channelIds: ['channel-1'],
+        fillers: [
+          { fillerShowId: 'acme', weight: 50, cooldownSeconds: 120 },
+          { fillerShowId: 'globex', weight: 50, cooldownSeconds: 120 },
+        ],
+        mode: 'add',
+      },
+    });
+  });
+
+  test('keeps the selection across tabs and searches by name', async () => {
+    const { user } = renderDialog(['channel-1'], folderLists);
+
+    await user.type(screen.getByLabelText('Search by name'), 'glob');
+    expect(screen.queryByText('Acme')).not.toBeInTheDocument();
+    await user.click(screen.getByText('Globex'));
+    await user.clear(screen.getByLabelText('Search by name'));
+
+    await user.click(screen.getByRole('tab', { name: 'Idents (1)' }));
+    await user.click(screen.getByText('Sky Kids'));
+
+    expect(screen.getByText('2 lists selected')).toBeInTheDocument();
   });
 
   test('shows a retryable error when the filler lists fail to load', async () => {

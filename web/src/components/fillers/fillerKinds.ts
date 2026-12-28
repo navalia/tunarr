@@ -23,3 +23,21 @@ export function fillerTitle(
 ): string {
   return filler.sourceFolder?.split('/')[1] ?? filler.name;
 }
+
+/** Tabs only make sense once some list is kept from a folder. */
+export function hasFillerKinds(
+  fillers: readonly Pick<FillerList, 'sourceFolder'>[],
+): boolean {
+  return fillers.some((filler) => fillerKindOf(filler) !== 'manual');
+}
+
+/** The tab to show before one is chosen: the first that holds a list. */
+export function firstFillerKind(
+  fillers: readonly Pick<FillerList, 'sourceFolder'>[],
+): FillerKind {
+  return (
+    FillerKinds.find((kind) =>
+      fillers.some((filler) => fillerKindOf(filler) === kind),
+    ) ?? 'manual'
+  );
+}

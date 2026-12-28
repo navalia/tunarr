@@ -612,6 +612,7 @@ export type UpdateFeatureFlagsRequest = z.infer<
 >;
 
 export const BulkAssignFillersMaxChannels = 1_000;
+export const BulkAssignFillersMaxLists = 100;
 
 export const BulkAssignFillersRequestSchema = z
   .object({
@@ -628,7 +629,7 @@ export const BulkAssignFillersRequestSchema = z
         }),
       )
       .min(1)
-      .max(100),
+      .max(BulkAssignFillersMaxLists),
     mode: z.enum(['add', 'replace']),
   })
   .superRefine((req, ctx) => {

@@ -16,16 +16,19 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Slider,
+  Stack,
   Switch,
   TextField,
   Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { FillerList } from '@tunarr/types';
-import { BulkAssignFillersMaxChannels } from '@tunarr/types/api';
+import {
+  BulkAssignFillersMaxChannels,
+  BulkAssignFillersMaxLists,
+} from '@tunarr/types/api';
 import { isEmpty } from 'lodash-es';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useMap } from 'usehooks-ts';
 import {
   DefaultBulkFillerCooldownSeconds,
@@ -34,11 +37,18 @@ import {
 } from '../../hooks/useBulkAssignFillers.tsx';
 import { fillerListsQuery } from '../../hooks/useFillerLists.ts';
 import { BulkAssignChannelLimitAlert } from '../fillers/BulkAssignChannelLimitAlert.tsx';
-
-type FillerSelection = {
-  weight: number;
-  cooldownSeconds: number;
-};
+import { FillerKindTabs } from '../fillers/FillerKindTabs.tsx';
+import {
+  fillerKindOf,
+  fillerTitle,
+  firstFillerKind,
+  hasFillerKinds,
+  type FillerKind,
+} from '../fillers/fillerKinds.ts';
+import {
+  BulkAssignFillerSettings,
+  type FillerSettings,
+} from './BulkAssignFillerSettings.tsx';
 
 type Props = {
   open: boolean;
@@ -58,24 +68,59 @@ export function BulkAssignFillersDialog({
     isError,
     refetch,
   } = useQuery(fillerListsQuery());
-  const [selectedFillers, fillerActions] = useMap<string, FillerSelection>();
+  const [selectedFillers, fillerActions] = useMap<string, FillerSettings>();
+  const [sharedSettings, setSharedSettings] = useState<FillerSettings>({
+    weight: DefaultBulkFillerWeight,
+    cooldownSeconds: DefaultBulkFillerCooldownSeconds,
+  });
+  const [chosenKind, setChosenKind] = useState<FillerKind | null>(null);
+  const [search, setSearch] = useState('');
+  const tabsId = useId();
   const [replaceMode, setReplaceMode] = useState(false);
   const [confirmingReplace, setConfirmingReplace] = useState(false);
   const mutation = useBulkAssignFillers(onClose);
   const overLimit = selectedChannelIds.length > BulkAssignFillersMaxChannels;
+  const tooManyLists = selectedFillers.size > BulkAssignFillersMaxLists;
+
+  const allFillers = fillerLists ?? [];
+  const hasTabs = hasFillerKinds(allFillers);
+  const kind = chosenKind ?? firstFillerKind(allFillers);
+  const wanted = search.trim().toLocaleLowerCase();
+  const shownFillers = allFillers.filter(
+    (filler) =>
+      (!hasTabs || fillerKindOf(filler) === kind) &&
+      filler.name.toLocaleLowerCase().includes(wanted),
+  );
+  const shownSelected = shownFillers.filter((filler) =>
+    selectedFillers.has(filler.id),
+  );
+  const allShownSelected = shownSelected.length === shownFillers.length;
 
   const toggleFiller = (filler: FillerList) => {
     if (selectedFillers.has(filler.id)) {
       fillerActions.remove(filler.id);
     } else {
-      fillerActions.set(filler.id, {
-        weight: DefaultBulkFillerWeight,
-        cooldownSeconds: DefaultBulkFillerCooldownSeconds,
-      });
+      fillerActions.set(filler.id, sharedSettings);
     }
   };
 
-  const updateFiller = (fillerId: string, change: Partial<FillerSelection>) => {
+  const toggleShown = () => {
+    for (const filler of shownFillers) {
+      if (allShownSelected) {
+        fillerActions.remove(filler.id);
+      } else if (!selectedFillers.has(filler.id)) {
+        fillerActions.set(filler.id, sharedSettings);
+      }
+    }
+  };
+
+  const applySharedSettings = () => {
+    for (const filler of shownSelected) {
+      fillerActions.set(filler.id, sharedSettings);
+    }
+  };
+
+  const updateFiller = (fillerId: string, change: Partial<FillerSettings>) => {
     const current = selectedFillers.get(fillerId);
     if (current) {
       fillerActions.set(fillerId, { ...current, ...change });
@@ -165,8 +210,67 @@ export function BulkAssignFillersDialog({
           label={t`Replace all existing fillers`}
           sx={{ mb: 1 }}
         />
+        {hasTabs && (
+          <FillerKindTabs
+            idPrefix={tabsId}
+            fillers={allFillers}
+            value={kind}
+            onChange={setChosenKind}
+          />
+        )}
+        <TextField
+          type="search"
+          label={t`Search by name`}
+          size="small"
+          fullWidth
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          sx={{ mb: 2 }}
+        />
+        <BulkAssignFillerSettings
+          value={sharedSettings}
+          onChange={(change) =>
+            setSharedSettings((current) => ({ ...current, ...change }))
+          }
+        />
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            gap: 1,
+            mt: 1,
+          }}
+        >
+          <Button onClick={toggleShown} disabled={shownFillers.length === 0}>
+            {allShownSelected && shownFillers.length > 0 ? (
+              <Trans>Deselect all shown</Trans>
+            ) : (
+              <Trans>Select all shown</Trans>
+            )}
+          </Button>
+          <Button
+            onClick={applySharedSettings}
+            disabled={shownSelected.length === 0}
+          >
+            <Trans>Apply weight and cooldown to shown</Trans>
+          </Button>
+        </Stack>
+        <Typography variant="body2" color="text.secondary">
+          <Plural
+            value={selectedFillers.size}
+            one="# list selected"
+            other="# lists selected"
+          />
+        </Typography>
+        {shownFillers.length === 0 && (
+          <Typography color="text.secondary" sx={{ py: 2 }}>
+            <Trans>No filler lists to show.</Trans>
+          </Typography>
+        )}
         <List dense>
-          {(fillerLists ?? []).map((filler) => {
+          {shownFillers.map((filler) => {
             const selection = selectedFillers.get(filler.id);
             return (
               <ListItem
@@ -184,7 +288,7 @@ export function BulkAssignFillersDialog({
                     />
                   </ListItemIcon>
                   <ListItemText
-                    primary={filler.name}
+                    primary={hasTabs ? fillerTitle(filler) : filler.name}
                     secondary={
                       <Plural
                         value={filler.contentCount}
@@ -196,37 +300,9 @@ export function BulkAssignFillersDialog({
                 </ListItemButton>
                 {selection !== undefined && (
                   <Box sx={{ pl: 7, pr: 2, pb: 1 }}>
-                    <Typography variant="caption" color="text.secondary">
-                      <Trans>Relative weight</Trans>
-                    </Typography>
-                    <Slider
-                      value={selection.weight}
-                      onChange={(_, weight) =>
-                        updateFiller(filler.id, { weight })
-                      }
-                      min={1}
-                      max={100}
-                      valueLabelDisplay="auto"
-                      size="small"
-                    />
-                    <TextField
-                      label={t`Cooldown (s)`}
-                      type="number"
-                      size="small"
-                      fullWidth
-                      value={selection.cooldownSeconds}
-                      onChange={(e) =>
-                        updateFiller(filler.id, {
-                          cooldownSeconds: Math.max(
-                            0,
-                            parseInt(e.target.value, 10) || 0,
-                          ),
-                        })
-                      }
-                      slotProps={{
-                        htmlInput: { min: 0 },
-                      }}
-                      sx={{ mt: 1 }}
+                    <BulkAssignFillerSettings
+                      value={selection}
+                      onChange={(change) => updateFiller(filler.id, change)}
                     />
                   </Box>
                 )}
@@ -253,6 +329,14 @@ export function BulkAssignFillersDialog({
         </DialogTitle>
         <DialogContent>
           {renderContent()}
+          {tooManyLists && (
+            <Alert severity="warning">
+              <Trans>
+                At most {BulkAssignFillersMaxLists} lists can be assigned at
+                once. Deselect some to continue.
+              </Trans>
+            </Alert>
+          )}
           {overLimit && (
             <BulkAssignChannelLimitAlert
               selectedCount={selectedChannelIds.length}
@@ -267,7 +351,10 @@ export function BulkAssignFillersDialog({
             variant="contained"
             onClick={handleApply}
             disabled={
-              selectedFillers.size === 0 || overLimit || mutation.isPending
+              selectedFillers.size === 0 ||
+              tooManyLists ||
+              overLimit ||
+              mutation.isPending
             }
           >
             <Trans>

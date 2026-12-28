@@ -28,7 +28,6 @@ import {
 import { EmptyState } from '../ui/EmptyState.tsx';
 import { MonoText } from '../ui/MonoText.tsx';
 import { PageHeader } from '../ui/PageHeader.tsx';
-import { SectionTabs } from '../ui/patterns/Form/SectionTabs.tsx';
 import {
   CollectionView,
   type CollectionLayout,
@@ -42,11 +41,13 @@ import {
 } from '../ui/table/tunarrTable.ts';
 import { useStoreBackedTableSettings } from '../ui/table/useStoreBackedTableSettings.ts';
 import { FillerChannels } from './FillerChannels.tsx';
+import { FillerKindTabs } from './FillerKindTabs.tsx';
 import { FillerListCard } from './FillerListCard.tsx';
 import {
-  FillerKinds,
   fillerKindOf,
   fillerTitle,
+  firstFillerKind,
+  hasFillerKinds,
   type FillerKind,
 } from './fillerKinds.ts';
 
@@ -76,20 +77,8 @@ export const FillerListsView = ({
   const [search, setSearch] = useState('');
   const tabsId = useId();
 
-  // Tabs only make sense once some list is kept from a folder.
-  const hasTabs = fillers.some((filler) => fillerKindOf(filler) !== 'manual');
-  const kind =
-    chosenKind ??
-    FillerKinds.find((candidate) =>
-      fillers.some((filler) => fillerKindOf(filler) === candidate),
-    ) ??
-    'manual';
-  const kindLabels: Record<FillerKind, string> = {
-    commercials: t`Commercials`,
-    idents: t`Idents`,
-    trailers: t`Trailers`,
-    manual: t`Manual`,
-  };
+  const hasTabs = hasFillerKinds(fillers);
+  const kind = chosenKind ?? firstFillerKind(fillers);
   const shownFillers = useMemo(() => {
     const wanted = search.trim().toLocaleLowerCase();
     return fillers.filter(
@@ -260,15 +249,11 @@ export const FillerListsView = ({
           }}
         >
           {hasTabs ? (
-            <SectionTabs
+            <FillerKindTabs
               idPrefix={tabsId}
+              fillers={fillers}
               value={kind}
               onChange={setChosenKind}
-              aria-label={t`Kind of filler`}
-              tabs={FillerKinds.map((candidate) => ({
-                id: candidate,
-                label: `${kindLabels[candidate]} (${fillers.filter((filler) => fillerKindOf(filler) === candidate).length})`,
-              }))}
             />
           ) : (
             <span />
