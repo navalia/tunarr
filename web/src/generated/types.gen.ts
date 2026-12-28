@@ -3817,6 +3817,8 @@ export type BulkAssignFillersData = {
             fillerShowId: string;
             weight: number;
             cooldownSeconds: number;
+            position?: 'head' | 'pre' | 'post' | 'tail';
+            fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
         }>;
         mode: 'add' | 'replace';
     };
@@ -3853,6 +3855,31 @@ export type BulkAssignFillersResponses = {
 };
 
 export type BulkAssignFillersResponse = BulkAssignFillersResponses[keyof BulkAssignFillersResponses];
+
+export type ResetFillersData = {
+    body: {
+        scope: 'head' | 'pre' | 'post' | 'tail' | 'channel' | 'all';
+        dryRun: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/channels/bulk/fillers/reset';
+};
+
+export type ResetFillersResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        channels: number;
+        failedChannels: Array<{
+            name: string;
+            error: string;
+        }>;
+    };
+};
+
+export type ResetFillersResponse = ResetFillersResponses[keyof ResetFillersResponses];
 
 export type GetApiChannelsByIdProgramsData = {
     body?: never;

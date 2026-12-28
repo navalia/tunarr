@@ -4,7 +4,8 @@ import { useNavigate } from '@tanstack/react-router';
 import type { FillerList } from '@tunarr/types';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
-import { isSlotFiller } from '../../components/fillers/fillerKinds.ts';
+import { defaultSlotPosition } from '../../components/fillers/fillerKinds.ts';
+import { ResetFillersDialog } from '../../components/fillers/ResetFillersDialog.tsx';
 import { AssignFillerToChannelsDialog } from '../../components/fillers/AssignFillerToChannelsDialog.tsx';
 import { FillerListsView } from '../../components/fillers/FillerListsView.tsx';
 import {
@@ -19,6 +20,7 @@ export default function FillerListsPage() {
   const navigate = useNavigate();
   const snackbar = useSnackbar();
   const [assignFiller, setAssignFiller] = useState<FillerList | null>(null);
+  const [resetting, setResetting] = useState(false);
 
   const deleteFillerList = useMutation({
     ...deleteApiFillerListsByIdMutation(),
@@ -61,14 +63,18 @@ export default function FillerListsPage() {
         fillers={fillerLists}
         onOpenFiller={openFiller}
         onAssignChannels={setAssignFiller}
+        onReset={() => setResetting(true)}
         onDeleteFiller={(filler) => {
           deleteFillerList.mutate({ path: { id: filler.id } });
         }}
       />
+      {resetting && (
+        <ResetFillersDialog open onClose={() => setResetting(false)} />
+      )}
       {assignFiller && (
         <AssignFillerToChannelsDialog
           open
-          slotFiller={isSlotFiller(assignFiller)}
+          slotPosition={defaultSlotPosition(assignFiller)}
           onClose={() => {
             setAssignFiller(null);
             // The channels shown for each list may have changed.

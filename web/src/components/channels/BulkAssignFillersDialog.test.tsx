@@ -190,6 +190,36 @@ describe('BulkAssignFillersDialog', () => {
     });
   });
 
+  test('sends the chosen position and shuffle of an ident', async () => {
+    const { user } = renderDialog(['channel-1'], folderLists);
+
+    await user.click(screen.getByRole('tab', { name: 'Idents (1)' }));
+    await user.click(screen.getByText('Sky Kids'));
+    const [, position] = screen.getAllByRole('combobox', { name: 'Position' });
+    if (!position) {
+      throw new Error('Expected the position of the selected list');
+    }
+    await user.click(position);
+    await user.click(screen.getByRole('option', { name: 'Head' }));
+    await user.click(screen.getByRole('button', { name: /Apply to/ }));
+
+    expect(mutate).toHaveBeenCalledWith({
+      body: {
+        channelIds: ['channel-1'],
+        fillers: [
+          {
+            fillerShowId: 'kids',
+            weight: 50,
+            cooldownSeconds: 30,
+            position: 'head',
+            fillerOrder: 'shuffle_prefer_short',
+          },
+        ],
+        mode: 'add',
+      },
+    });
+  });
+
   test('keeps the selection across tabs and searches by name', async () => {
     const { user } = renderDialog(['channel-1'], folderLists);
 

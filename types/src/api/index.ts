@@ -1,3 +1,4 @@
+import { SlotProgrammingFillerOrder } from './CommonSlots.js';
 import { z } from 'zod/v4';
 import { FeatureFlagsSchema } from '../FeatureFlags.js';
 import {
@@ -614,6 +615,10 @@ export type UpdateFeatureFlagsRequest = z.infer<
 export const BulkAssignFillersMaxChannels = 1_000;
 export const BulkAssignFillersMaxLists = 100;
 
+export const SlotFillerPositionSchema = z.enum(['head', 'pre', 'post', 'tail']);
+
+export type SlotFillerPosition = z.infer<typeof SlotFillerPositionSchema>;
+
 export const BulkAssignFillersRequestSchema = z
   .object({
     channelIds: z
@@ -626,6 +631,10 @@ export const BulkAssignFillersRequestSchema = z
           fillerShowId: z.string().uuid(),
           weight: z.number().int().positive(),
           cooldownSeconds: z.number().int().nonnegative(),
+          // Where idents and trailers play around a program, and how their
+          // videos are picked. Other lists ignore both.
+          position: SlotFillerPositionSchema.optional(),
+          fillerOrder: SlotProgrammingFillerOrder.optional(),
         }),
       )
       .min(1)
@@ -655,6 +664,22 @@ export const BulkAssignFillersRequestSchema = z
 export type BulkAssignFillersRequest = z.infer<
   typeof BulkAssignFillersRequestSchema
 >;
+
+export const ResetFillersRequestSchema = z.object({
+  // `all` also takes fallback and mid-roll off the slots.
+  scope: z.enum(['head', 'pre', 'post', 'tail', 'channel', 'all']),
+  // Only count the channels that would change.
+  dryRun: z.boolean(),
+});
+
+export type ResetFillersRequest = z.infer<typeof ResetFillersRequestSchema>;
+
+export const ResetFillersResponseSchema = z.object({
+  channels: z.number(),
+  failedChannels: z.array(z.object({ name: z.string(), error: z.string() })),
+});
+
+export type ResetFillersResponse = z.infer<typeof ResetFillersResponseSchema>;
 
 export const BulkAssignFillersResponseSchema = z.object({
   // Flex filler assignments.

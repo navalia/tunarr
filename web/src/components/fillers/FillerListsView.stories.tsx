@@ -32,6 +32,7 @@ const meta = {
     fillers: storyFillers,
     onOpenFiller: fn(),
     onAssignChannels: fn(),
+    onReset: fn(),
     onDeleteFiller: fn(),
   },
 } satisfies Meta<typeof FillerListsView>;

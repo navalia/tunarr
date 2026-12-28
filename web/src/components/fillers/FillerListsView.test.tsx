@@ -32,6 +32,7 @@ const renderView = (layout: CollectionLayout, items = fillers) => {
       layout={layout}
       onOpenFiller={onOpenFiller}
       onAssignChannels={onAssignChannels}
+      onReset={() => {}}
       onDeleteFiller={onDeleteFiller}
     />,
   );
@@ -246,6 +247,7 @@ describe('FillerListsView cards', () => {
         layout="cards"
         onOpenFiller={onOpenFiller}
         onAssignChannels={onAssignChannels}
+        onReset={() => {}}
         onDeleteFiller={onDeleteFiller}
       />,
     );
@@ -275,6 +277,7 @@ describe('FillerListsView cards', () => {
         layout="cards"
         onOpenFiller={onOpenFiller}
         onAssignChannels={onAssignChannels}
+        onReset={() => {}}
         onDeleteFiller={onDeleteFiller}
       />,
     );
@@ -295,6 +298,7 @@ describe('FillerListsView cards', () => {
         layout="cards"
         onOpenFiller={onOpenFiller}
         onAssignChannels={onAssignChannels}
+        onReset={() => {}}
         onDeleteFiller={onDeleteFiller}
       />,
     );

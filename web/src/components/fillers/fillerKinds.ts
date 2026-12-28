@@ -42,10 +42,20 @@ export function firstFillerKind(
   );
 }
 
-/** Idents and trailers go around each program instead of into flex. */
-export function isSlotFiller(
+/**
+ * Where a list goes around each program unless told otherwise, or nothing for
+ * lists that play in flex.
+ */
+export function defaultSlotPosition(
   filler: Pick<FillerList, 'sourceFolder'>,
-): boolean {
-  const kind = fillerKindOf(filler);
-  return kind === 'idents' || kind === 'trailers';
+): 'pre' | 'post' | undefined {
+  switch (fillerKindOf(filler)) {
+    case 'idents':
+      return 'pre';
+    case 'trailers':
+      return 'post';
+    case 'commercials':
+    case 'manual':
+      return;
+  }
 }

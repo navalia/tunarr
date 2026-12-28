@@ -5,6 +5,7 @@ import {
   Edit,
   PlaylistAdd,
   QueueMusic,
+  RestartAlt,
 } from '@mui/icons-material';
 import {
   Box,
@@ -56,6 +57,8 @@ export type FillerListsViewProps = {
   onOpenFiller: (filler: FillerList) => void;
   onAssignChannels: (filler: FillerList) => void;
 
+  onReset: () => void;
+
   // Called after the user confirms.
   onDeleteFiller: (filler: FillerList) => void;
   layout?: CollectionLayout;
@@ -68,6 +71,7 @@ export const FillerListsView = ({
   onOpenFiller,
   onAssignChannels,
   onDeleteFiller,
+  onReset,
   layout,
 }: FillerListsViewProps) => {
   const { t } = useLingui();
@@ -227,6 +231,14 @@ export const FillerListsView = ({
             {headerFilterColumn && (
               <HeaderRangeFilter column={headerFilterColumn} />
             )}
+            <Button
+              variant="outlined"
+              color="error"
+              startIcon={<RestartAlt />}
+              onClick={onReset}
+            >
+              <Trans>Reset</Trans>
+            </Button>
             <RouterButtonLink
               to="/library/fillers/new"
               variant="contained"

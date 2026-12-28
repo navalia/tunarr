@@ -24,6 +24,8 @@ import {
   BasicPagingSchema,
   BulkAssignFillersRequestSchema,
   BulkAssignFillersResponseSchema,
+  ResetFillersRequestSchema,
+  ResetFillersResponseSchema,
   MaterializedSchedule,
   PagedResult,
   SlotScheduleWithPrograms,
@@ -526,6 +528,27 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         throw unwrapError(result.error);
       }
       return res.send(result.get());
+    },
+  );
+
+  fastify.post(
+    '/channels/bulk/fillers/reset',
+    {
+      schema: {
+        operationId: 'resetFillers',
+        tags: ['Channels'],
+        body: ResetFillersRequestSchema,
+        response: {
+          200: ResetFillersResponseSchema,
+        },
+      },
+    },
+    async (req, res) => {
+      return res.send(
+        await container
+          .get<FillerAssignmentService>(FillerAssignmentService)
+          .reset(req.body),
+      );
     },
   );
 

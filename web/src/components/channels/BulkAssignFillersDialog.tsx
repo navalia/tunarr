@@ -40,17 +40,33 @@ import { BulkAssignChannelLimitAlert } from '../fillers/BulkAssignChannelLimitAl
 import { FillerKindTabs } from '../fillers/FillerKindTabs.tsx';
 import { FillerRoleNote } from '../fillers/FillerRoleNote.tsx';
 import {
+  SlotFillerSettings,
+  type SlotFillerChoice,
+} from '../fillers/SlotFillerSettings.tsx';
+import {
   fillerKindOf,
   fillerTitle,
   firstFillerKind,
   hasFillerKinds,
-  isSlotFiller,
+  defaultSlotPosition,
   type FillerKind,
 } from '../fillers/fillerKinds.ts';
 import {
   BulkAssignFillerSettings,
   type FillerSettings,
 } from './BulkAssignFillerSettings.tsx';
+
+type Selection = FillerSettings & SlotFillerChoice;
+
+/** What the lists of a kind start with; the position only matters to slots. */
+function defaultSelection(kind: FillerKind): Selection {
+  return {
+    weight: DefaultBulkFillerWeight,
+    cooldownSeconds: DefaultBulkFillerCooldownSeconds,
+    position: defaultSlotPosition({ sourceFolder: kind }) ?? ('pre' as const),
+    fillerOrder: 'shuffle_prefer_short',
+  };
+}
 
 type Props = {
   open: boolean;
@@ -70,11 +86,11 @@ export function BulkAssignFillersDialog({
     isError,
     refetch,
   } = useQuery(fillerListsQuery());
-  const [selectedFillers, fillerActions] = useMap<string, FillerSettings>();
-  const [sharedSettings, setSharedSettings] = useState<FillerSettings>({
-    weight: DefaultBulkFillerWeight,
-    cooldownSeconds: DefaultBulkFillerCooldownSeconds,
-  });
+  const [selectedFillers, fillerActions] = useMap<string, Selection>();
+  // One per tab, so that idents and trailers keep their own position.
+  const [sharedByKind, setSharedByKind] = useState<
+    Partial<Record<FillerKind, Selection>>
+  >({});
   const [chosenKind, setChosenKind] = useState<FillerKind | null>(null);
   const [search, setSearch] = useState('');
   const tabsId = useId();
@@ -97,15 +113,24 @@ export function BulkAssignFillersDialog({
     selectedFillers.has(filler.id),
   );
   const allShownSelected = shownSelected.length === shownFillers.length;
+  const sharedFor = (of: FillerKind) =>
+    sharedByKind[of] ?? defaultSelection(of);
+  const shared = sharedFor(kind);
+  const slotTab = defaultSlotPosition({ sourceFolder: kind }) !== undefined;
+  const changeShared = (change: Partial<Selection>) =>
+    setSharedByKind((current) => ({
+      ...current,
+      [kind]: { ...(current[kind] ?? defaultSelection(kind)), ...change },
+    }));
   const hasSlotSelection = allFillers.some(
-    (filler) => selectedFillers.has(filler.id) && isSlotFiller(filler),
+    (filler) => selectedFillers.has(filler.id) && defaultSlotPosition(filler),
   );
 
   const toggleFiller = (filler: FillerList) => {
     if (selectedFillers.has(filler.id)) {
       fillerActions.remove(filler.id);
     } else {
-      fillerActions.set(filler.id, sharedSettings);
+      fillerActions.set(filler.id, sharedFor(fillerKindOf(filler)));
     }
   };
 
@@ -114,18 +139,18 @@ export function BulkAssignFillersDialog({
       if (allShownSelected) {
         fillerActions.remove(filler.id);
       } else if (!selectedFillers.has(filler.id)) {
-        fillerActions.set(filler.id, sharedSettings);
+        fillerActions.set(filler.id, sharedFor(fillerKindOf(filler)));
       }
     }
   };
 
   const applySharedSettings = () => {
     for (const filler of shownSelected) {
-      fillerActions.set(filler.id, sharedSettings);
+      fillerActions.set(filler.id, sharedFor(fillerKindOf(filler)));
     }
   };
 
-  const updateFiller = (fillerId: string, change: Partial<FillerSettings>) => {
+  const updateFiller = (fillerId: string, change: Partial<Selection>) => {
     const current = selectedFillers.get(fillerId);
     if (current) {
       fillerActions.set(fillerId, { ...current, ...change });
@@ -135,11 +160,20 @@ export function BulkAssignFillersDialog({
   const submit = () => {
     setConfirmingReplace(false);
     const fillers = [...selectedFillers.entries()].map(
-      ([fillerShowId, config]) => ({
-        fillerShowId,
-        weight: config.weight,
-        cooldownSeconds: config.cooldownSeconds,
-      }),
+      ([fillerShowId, config]) => {
+        const list = allFillers.find((filler) => filler.id === fillerShowId);
+        return {
+          fillerShowId,
+          weight: config.weight,
+          cooldownSeconds: config.cooldownSeconds,
+          ...(list && defaultSlotPosition(list)
+            ? {
+                position: config.position,
+                fillerOrder: config.fillerOrder,
+              }
+            : {}),
+        };
+      },
     );
 
     mutation.mutate({
@@ -232,12 +266,11 @@ export function BulkAssignFillersDialog({
           onChange={(event) => setSearch(event.target.value)}
           sx={{ mb: 2 }}
         />
-        <BulkAssignFillerSettings
-          value={sharedSettings}
-          onChange={(change) =>
-            setSharedSettings((current) => ({ ...current, ...change }))
-          }
-        />
+        {slotTab ? (
+          <SlotFillerSettings value={shared} onChange={changeShared} />
+        ) : (
+          <BulkAssignFillerSettings value={shared} onChange={changeShared} />
+        )}
         <Stack
           direction="row"
           sx={{
@@ -259,7 +292,11 @@ export function BulkAssignFillersDialog({
             onClick={applySharedSettings}
             disabled={shownSelected.length === 0}
           >
-            <Trans>Apply weight and cooldown to shown</Trans>
+            {slotTab ? (
+              <Trans>Apply position and shuffle to shown</Trans>
+            ) : (
+              <Trans>Apply weight and cooldown to shown</Trans>
+            )}
           </Button>
         </Stack>
         <Typography variant="body2" color="text.secondary">
@@ -304,12 +341,19 @@ export function BulkAssignFillersDialog({
                     }
                   />
                 </ListItemButton>
-                {selection !== undefined && !isSlotFiller(filler) && (
+                {selection !== undefined && (
                   <Box sx={{ pl: 7, pr: 2, pb: 1 }}>
-                    <BulkAssignFillerSettings
-                      value={selection}
-                      onChange={(change) => updateFiller(filler.id, change)}
-                    />
+                    {defaultSlotPosition(filler) ? (
+                      <SlotFillerSettings
+                        value={selection}
+                        onChange={(change) => updateFiller(filler.id, change)}
+                      />
+                    ) : (
+                      <BulkAssignFillerSettings
+                        value={selection}
+                        onChange={(change) => updateFiller(filler.id, change)}
+                      />
+                    )}
                   </Box>
                 )}
               </ListItem>
@@ -390,8 +434,8 @@ export function BulkAssignFillersDialog({
                 one="# channel"
                 other="# channels"
               />
-              , the selected lists replace the ones with the same role: flex
-              filler, pre-roll or post-roll.
+              , the selected lists replace the ones in the same place: flex
+              filler, or the same position around programs.
             </Trans>
           </DialogContentText>
         </DialogContent>

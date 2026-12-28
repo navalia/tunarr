@@ -30,14 +30,18 @@ import {
 } from '../../hooks/useBulkAssignFillers.tsx';
 import { BulkAssignChannelLimitAlert } from './BulkAssignChannelLimitAlert.tsx';
 import { FillerRoleNote } from './FillerRoleNote.tsx';
+import {
+  SlotFillerSettings,
+  type SlotFillerChoice,
+} from './SlotFillerSettings.tsx';
 
 type Props = {
   open: boolean;
   onClose: () => void;
   fillerId: string;
   fillerName: string;
-  // Idents and trailers take no weight or cooldown.
-  slotFiller?: boolean;
+  // Set for idents and trailers, which go around programs instead of in flex.
+  slotPosition?: 'pre' | 'post';
 };
 
 export function AssignFillerToChannelsDialog({
@@ -45,8 +49,13 @@ export function AssignFillerToChannelsDialog({
   onClose,
   fillerId,
   fillerName,
-  slotFiller = false,
+  slotPosition,
 }: Props) {
+  const slotFiller = slotPosition !== undefined;
+  const [choice, setChoice] = useState<SlotFillerChoice>({
+    position: slotPosition ?? 'pre',
+    fillerOrder: 'shuffle_prefer_short',
+  });
   const { t } = useLingui();
   const { data, isPending, isError, refetch } = useQuery(getChannelsOptions());
   const channels = data ?? [];
@@ -84,7 +93,14 @@ export function AssignFillerToChannelsDialog({
     mutation.mutate({
       body: {
         channelIds: [...selectedChannelIds],
-        fillers: [{ fillerShowId: fillerId, weight, cooldownSeconds }],
+        fillers: [
+          {
+            fillerShowId: fillerId,
+            weight,
+            cooldownSeconds,
+            ...(slotFiller ? choice : {}),
+          },
+        ],
         mode: 'add',
       },
     });
@@ -123,7 +139,17 @@ export function AssignFillerToChannelsDialog({
           </Typography>
         ) : (
           <>
-            {slotFiller && <FillerRoleNote />}
+            {slotFiller && (
+              <>
+                <FillerRoleNote />
+                <SlotFillerSettings
+                  value={choice}
+                  onChange={(change) =>
+                    setChoice((current) => ({ ...current, ...change }))
+                  }
+                />
+              </>
+            )}
             <Typography
               variant="body2"
               color="text.secondary"

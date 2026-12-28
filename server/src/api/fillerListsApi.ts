@@ -8,11 +8,12 @@ import {
   FillerListProgrammingSchema,
   FillerListSchema,
 } from '@tunarr/types/schemas';
-import { isNil, map } from 'lodash-es';
+import { isNil, map, sortBy, uniqBy } from 'lodash-es';
 import { z } from 'zod/v4';
 import { MaterializeProgramsCommand } from '../commands/MaterializeProgramsCommand.ts';
 import { container } from '../container.ts';
 import { validateStreamSelectionProfileId } from './streamSelectionApi.ts';
+import { FillerAssignmentService } from '../services/fillers/FillerAssignmentService.ts';
 import { changesFolderContent } from '../services/fillers/fillerFolders.ts';
 
 // We can't use the built-in zod brand because we have our own custom
@@ -33,6 +34,9 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
     },
     async (req, res) => {
       const fillers = await req.serverCtx.fillerDB.getAllFillers();
+      const slotChannels = await container
+        .get<FillerAssignmentService>(FillerAssignmentService)
+        .slotChannels();
 
       return res.send(
         map(fillers, (f) => ({
@@ -41,7 +45,10 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
           contentCount: f.content.length,
           streamSelectionProfileId: f.streamSelectionProfileId ?? null,
           sourceFolder: f.sourceFolder,
-          channels: f.channels,
+          channels: sortBy(
+            uniqBy([...f.channels, ...(slotChannels.get(f.uuid) ?? [])], 'id'),
+            'number',
+          ),
         })),
       );
     },

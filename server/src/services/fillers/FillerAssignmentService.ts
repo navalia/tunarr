@@ -2,13 +2,16 @@ import type {
   BulkAssignFillersRequest,
   BulkAssignFillersResponse,
   LineupSchedule,
+  ResetFillersRequest,
+  ResetFillersResponse,
 } from '@tunarr/types/api';
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
 import { isEqual } from 'lodash-es';
 import type { IChannelDB } from '../../db/interfaces/IChannelDB.ts';
 import type { IFillerListDB } from '../../db/interfaces/IFillerListDB.ts';
 import { Channel } from '../../db/schema/Channel.ts';
+import { ChannelFillerShow } from '../../db/schema/ChannelFillerShow.ts';
 import { FillerShow } from '../../db/schema/FillerShow.ts';
 import type { DrizzleDBAccess } from '../../db/schema/index.ts';
 import { GenericBadRequestError } from '../../types/errors.ts';
@@ -20,6 +23,8 @@ import { SlotCycleBoundaryService } from '../scheduling/SlotCycleBoundaryService
 import { TVGuideService } from '../TvGuideService.ts';
 import {
   fillerRoleOf,
+  slotFillerListIds,
+  withoutSlotFillers,
   withSlotFillers,
   type SlotRoleFiller,
 } from './fillerRoles.ts';
@@ -28,8 +33,7 @@ type ChannelRef = { uuid: string; name: string };
 
 /**
  * Assigns filler lists to channels according to their kind: idents and trailers
- * become the pre and post-roll of the channel's slots, the others its flex
- * filler.
+ * go around the programs of the channel's slots, the others are its flex filler.
  */
 @injectable()
 export class FillerAssignmentService {
@@ -79,10 +83,16 @@ export class FillerAssignmentService {
       (filler) => roles.get(filler.fillerShowId) === 'channel',
     );
     const slotFillers = request.fillers.flatMap(
-      ({ fillerShowId }): SlotRoleFiller[] => {
+      ({ fillerShowId, position, fillerOrder }): SlotRoleFiller[] => {
         const role = roles.get(fillerShowId);
         return role === 'pre' || role === 'post'
-          ? [{ fillerListId: fillerShowId, role }]
+          ? [
+              {
+                fillerListId: fillerShowId,
+                position: position ?? role,
+                fillerOrder: fillerOrder ?? 'shuffle_prefer_short',
+              },
+            ]
           : [];
       },
     );
@@ -131,6 +141,106 @@ export class FillerAssignmentService {
       }
     }
     return response;
+  }
+
+  /**
+   * Takes fillers off every channel, keeping the lists themselves. A dry run
+   * only counts the channels that would change.
+   */
+  async reset({
+    scope,
+    dryRun,
+  }: ResetFillersRequest): Promise<ResetFillersResponse> {
+    const withFlexFiller = new Set(
+      scope === 'channel' || scope === 'all'
+        ? this.drizzle
+            .select({ uuid: ChannelFillerShow.channelUuid })
+            .from(ChannelFillerShow)
+            .all()
+            .map((row) => row.uuid)
+        : [],
+    );
+    const response: ResetFillersResponse = {
+      channels: 0,
+      failedChannels: [],
+    };
+    const lineups = await this.channelDB.loadAllLineupConfigs();
+
+    for (const { channel, lineup } of Object.values(lineups)) {
+      const current = lineup.schedule;
+      const changesSchedule =
+        scope !== 'channel' &&
+        !!current &&
+        !isEqual(withoutSlotFillers(current, scope), current);
+      if (!changesSchedule && !withFlexFiller.has(channel.uuid)) {
+        continue;
+      }
+      if (dryRun) {
+        response.channels++;
+        continue;
+      }
+      try {
+        await this.lineupLock.run(channel.uuid, async () => {
+          if (withFlexFiller.has(channel.uuid)) {
+            this.drizzle
+              .delete(ChannelFillerShow)
+              .where(eq(ChannelFillerShow.channelUuid, channel.uuid))
+              .run();
+          }
+          if (changesSchedule) {
+            // Read again under the lock: the schedule may have been saved since.
+            const previous = await this.channelDB.loadChannelAndLineup(
+              channel.uuid,
+            );
+            const schedule = previous?.lineup.schedule;
+            if (previous && schedule) {
+              await this.saveSchedule(
+                channel.uuid,
+                previous,
+                withoutSlotFillers(schedule, scope),
+              );
+            }
+          }
+        });
+        response.channels++;
+      } catch (e) {
+        this.logger.error(
+          e,
+          'Could not reset the fillers of channel %s',
+          channel.name,
+        );
+        response.failedChannels.push({
+          name: channel.name,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    }
+    return response;
+  }
+
+  /** The channels whose slots play each filler list, by list ID. */
+  async slotChannels(): Promise<
+    Map<string, { id: string; number: number; name: string }[]>
+  > {
+    const usage = new Map<
+      string,
+      { id: string; number: number; name: string }[]
+    >();
+    const lineups = await this.channelDB.loadAllLineupConfigs();
+    for (const { channel, lineup } of Object.values(lineups)) {
+      if (!lineup.schedule) {
+        continue;
+      }
+      const ref = {
+        id: channel.uuid,
+        number: channel.number,
+        name: channel.name,
+      };
+      for (const listId of slotFillerListIds(lineup.schedule)) {
+        usage.set(listId, [...(usage.get(listId) ?? []), ref]);
+      }
+    }
+    return usage;
   }
 
   private assertAllFound(

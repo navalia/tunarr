@@ -46,6 +46,13 @@ For details on mid-roll breaks, see the [Mid-Roll Breaks](/configure/scheduling/
 
 Tunarr provides two ways to assign filler lists to multiple channels at once, saving time when you have many channels that share the same filler content.
 
+Where an assigned list goes depends on its kind:
+
+- **Commercial** and manual lists become the channel's flex filler, with a weight and a cooldown.
+- **Ident** and **trailer** lists are set on every program slot of channels using Time or Random Slots. You choose the position (head, pre-roll, post-roll or tail) and the shuffle (prefer short, prefer long or uniform); idents default to pre-roll and trailers to post-roll. The schedule is rebuilt, and channels without slots are skipped.
+
+**Reset**, on the **Library > Fillers** page, removes the head, pre-roll, post-roll or tail fillers, the flex filler lists, or every filler from all channels. The lists themselves are kept.
+
 ### Assign a Filler List to Multiple Channels
 
 From the **Library > Fillers** page, click **Assign** on any filler list's card. In table view, click the **Assign to Channels** button (playlist icon) in the row actions instead. Either opens a dialog where you can:
