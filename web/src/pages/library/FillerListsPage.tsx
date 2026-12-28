@@ -5,6 +5,7 @@ import type { FillerList } from '@tunarr/types';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { defaultSlotPosition } from '../../components/fillers/fillerKinds.ts';
+import { ChannelPaddingPanel } from '../../components/fillers/ChannelPaddingPanel.tsx';
 import { ResetFillersDialog } from '../../components/fillers/ResetFillersDialog.tsx';
 import { AssignFillerToChannelsDialog } from '../../components/fillers/AssignFillerToChannelsDialog.tsx';
 import { FillerListsView } from '../../components/fillers/FillerListsView.tsx';
@@ -64,6 +65,7 @@ export default function FillerListsPage() {
         onOpenFiller={openFiller}
         onAssignChannels={setAssignFiller}
         onReset={() => setResetting(true)}
+        commercialsSettings={<ChannelPaddingPanel />}
         onDeleteFiller={(filler) => {
           deleteFillerList.mutate({ path: { id: filler.id } });
         }}

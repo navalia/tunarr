@@ -1,13 +1,15 @@
 import type {
   BulkAssignFillersRequest,
   BulkAssignFillersResponse,
+  ChannelPadding,
   LineupSchedule,
   ResetFillersRequest,
   ResetFillersResponse,
+  SetChannelPaddingRequest,
 } from '@tunarr/types/api';
 import { eq, inArray } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
-import { isEqual } from 'lodash-es';
+import { isEqual, sortBy } from 'lodash-es';
 import type { IChannelDB } from '../../db/interfaces/IChannelDB.ts';
 import type { IFillerListDB } from '../../db/interfaces/IFillerListDB.ts';
 import { Channel } from '../../db/schema/Channel.ts';
@@ -211,6 +213,61 @@ export class FillerAssignmentService {
         );
         response.failedChannels.push({
           name: channel.name,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    }
+    return response;
+  }
+
+  /** The pad of every channel's schedule, in channel order. */
+  async channelPadding(): Promise<ChannelPadding[]> {
+    const lineups = await this.channelDB.loadAllLineupConfigs();
+    return sortBy(
+      Object.values(lineups).map(({ channel, lineup }) => ({
+        channelId: channel.uuid,
+        number: channel.number,
+        name: channel.name,
+        padMs: lineup.schedule?.padMs ?? null,
+      })),
+      'number',
+    );
+  }
+
+  /**
+   * Sets the pad of each channel's schedule and rebuilds it. Slots that
+   * override the pad keep their own. The response counts the channels that
+   * changed; one without a schedule is reported as failed.
+   */
+  async setChannelPadding({
+    changes,
+  }: SetChannelPaddingRequest): Promise<ResetFillersResponse> {
+    const response: ResetFillersResponse = {
+      channels: 0,
+      failedChannels: [],
+    };
+    for (const { channelId, padMs } of changes) {
+      let name = channelId;
+      try {
+        await this.lineupLock.run(channelId, async () => {
+          const previous = await this.channelDB.loadChannelAndLineup(channelId);
+          const schedule = previous?.lineup.schedule;
+          name = previous?.channel.name ?? channelId;
+          if (!previous || !schedule) {
+            throw new Error('The channel has no slot schedule');
+          }
+          if (schedule.padMs !== padMs) {
+            await this.saveSchedule(channelId, previous, {
+              ...schedule,
+              padMs,
+            });
+            response.channels++;
+          }
+        });
+      } catch (e) {
+        this.logger.error(e, 'Could not set the pad of channel %s', name);
+        response.failedChannels.push({
+          name,
           error: e instanceof Error ? e.message : String(e),
         });
       }

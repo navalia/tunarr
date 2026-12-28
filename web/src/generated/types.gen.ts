@@ -3881,6 +3881,54 @@ export type ResetFillersResponses = {
 
 export type ResetFillersResponse = ResetFillersResponses[keyof ResetFillersResponses];
 
+export type GetChannelPaddingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/channels/bulk/padding';
+};
+
+export type GetChannelPaddingResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<{
+        channelId: string;
+        number: number;
+        name: string;
+        padMs: number | null;
+    }>;
+};
+
+export type GetChannelPaddingResponse = GetChannelPaddingResponses[keyof GetChannelPaddingResponses];
+
+export type SetChannelPaddingData = {
+    body: {
+        changes: Array<{
+            channelId: string;
+            padMs: number;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/channels/bulk/padding';
+};
+
+export type SetChannelPaddingResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        channels: number;
+        failedChannels: Array<{
+            name: string;
+            error: string;
+        }>;
+    };
+};
+
+export type SetChannelPaddingResponse = SetChannelPaddingResponses[keyof SetChannelPaddingResponses];
+
 export type GetApiChannelsByIdProgramsData = {
     body?: never;
     path: {

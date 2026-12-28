@@ -51,6 +51,8 @@ Where an assigned list goes depends on its kind:
 - **Commercial** and manual lists become the channel's flex filler, with a weight and a cooldown.
 - **Ident** and **trailer** lists are set on every program slot of channels using Time or Random Slots. You choose the position (head, pre-roll, post-roll or tail) and the shuffle (prefer short, prefer long or uniform); idents default to pre-roll and trailers to post-roll. The schedule is rebuilt, and channels without slots are skipped.
 
+On the **Commercials** tab, **Channel padding** sets the pad of each channel using Time or Random Slots, which is the flex commercials fill. Slots with their own pad keep it.
+
 **Reset**, on the **Library > Fillers** page, removes the head, pre-roll, post-roll or tail fillers, the flex filler lists, or every filler from all channels. The lists themselves are kept.
 
 ### Assign a Filler List to Multiple Channels

@@ -24,7 +24,9 @@ import {
   BasicPagingSchema,
   BulkAssignFillersRequestSchema,
   BulkAssignFillersResponseSchema,
+  ChannelPaddingSchema,
   ResetFillersRequestSchema,
+  SetChannelPaddingRequestSchema,
   ResetFillersResponseSchema,
   MaterializedSchedule,
   PagedResult,
@@ -548,6 +550,47 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
         await container
           .get<FillerAssignmentService>(FillerAssignmentService)
           .reset(req.body),
+      );
+    },
+  );
+
+  fastify.get(
+    '/channels/bulk/padding',
+    {
+      schema: {
+        operationId: 'getChannelPadding',
+        tags: ['Channels'],
+        response: {
+          200: z.array(ChannelPaddingSchema),
+        },
+      },
+    },
+    async (_, res) => {
+      return res.send(
+        await container
+          .get<FillerAssignmentService>(FillerAssignmentService)
+          .channelPadding(),
+      );
+    },
+  );
+
+  fastify.post(
+    '/channels/bulk/padding',
+    {
+      schema: {
+        operationId: 'setChannelPadding',
+        tags: ['Channels'],
+        body: SetChannelPaddingRequestSchema,
+        response: {
+          200: ResetFillersResponseSchema,
+        },
+      },
+    },
+    async (req, res) => {
+      return res.send(
+        await container
+          .get<FillerAssignmentService>(FillerAssignmentService)
+          .setChannelPadding(req.body),
       );
     },
   );

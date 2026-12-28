@@ -681,6 +681,31 @@ export const ResetFillersResponseSchema = z.object({
 
 export type ResetFillersResponse = z.infer<typeof ResetFillersResponseSchema>;
 
+export const ChannelPaddingSchema = z.object({
+  channelId: z.string(),
+  number: z.number(),
+  name: z.string(),
+  // Null without a slot schedule, the only kind that pads.
+  padMs: z.number().nullable(),
+});
+
+export type ChannelPadding = z.infer<typeof ChannelPaddingSchema>;
+
+export const SetChannelPaddingRequestSchema = z.object({
+  changes: z
+    .array(
+      z.object({
+        channelId: z.string().uuid(),
+        padMs: z.number().int().positive(),
+      }),
+    )
+    .min(1),
+});
+
+export type SetChannelPaddingRequest = z.infer<
+  typeof SetChannelPaddingRequestSchema
+>;
+
 export const BulkAssignFillersResponseSchema = z.object({
   // Flex filler assignments.
   added: z.number(),

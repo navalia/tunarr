@@ -21,7 +21,7 @@ import {
   Tooltip,
 } from '@mui/material';
 import type { FillerList } from '@tunarr/types';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import {
   RouterButtonLink,
   RouterIconButtonLink,
@@ -59,6 +59,9 @@ export type FillerListsViewProps = {
 
   onReset: () => void;
 
+  // Shown above the lists of the commercials tab.
+  commercialsSettings?: ReactNode;
+
   // Called after the user confirms.
   onDeleteFiller: (filler: FillerList) => void;
   layout?: CollectionLayout;
@@ -72,6 +75,7 @@ export const FillerListsView = ({
   onAssignChannels,
   onDeleteFiller,
   onReset,
+  commercialsSettings,
   layout,
 }: FillerListsViewProps) => {
   const { t } = useLingui();
@@ -279,6 +283,7 @@ export const FillerListsView = ({
           />
         </Stack>
       )}
+      {hasTabs && kind === 'commercials' && commercialsSettings}
       <CollectionView
         aria-label={t`Filler Lists`}
         layout={layout}
