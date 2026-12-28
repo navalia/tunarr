@@ -34,14 +34,14 @@ export const SearchRestrictGroups: ReadonlyArray<SearchRestrictGroup> = [
     label: msg`Show / Artist`,
     keys: ['show_title'],
     defaultSelected: true,
-    hiddenForLibraryTypes: ['movies', 'other_videos'],
+    hiddenForLibraryTypes: ['movies', 'other_videos', 'fillers'],
   },
   {
     id: 'season_title',
     label: msg`Season / Album`,
     keys: ['season_title'],
     defaultSelected: true,
-    hiddenForLibraryTypes: ['movies', 'other_videos'],
+    hiddenForLibraryTypes: ['movies', 'other_videos', 'fillers'],
   },
   {
     id: 'cast_and_crew',

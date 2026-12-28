@@ -13,6 +13,7 @@ import { z } from 'zod/v4';
 import { MaterializeProgramsCommand } from '../commands/MaterializeProgramsCommand.ts';
 import { container } from '../container.ts';
 import { validateStreamSelectionProfileId } from './streamSelectionApi.ts';
+import { changesFolderContent } from '../services/fillers/fillerFolders.ts';
 
 // We can't use the built-in zod brand because we have our own custom
 // tagged type.
@@ -141,6 +142,21 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
       );
       if (profileError) {
         return res.status(400).send({ error: profileError });
+      }
+      const current = await req.serverCtx.fillerDB.getFiller(req.params.id);
+      if (
+        current &&
+        changesFolderContent(
+          {
+            sourceFolder: current.sourceFolder,
+            programIds: current.fillerContent.map((program) => program.uuid),
+          },
+          req.body.programs,
+        )
+      ) {
+        return res.status(400).send({
+          error: `This list follows the folder ${current.sourceFolder}. Add or remove files there, then scan the library.`,
+        });
       }
       const result = await req.serverCtx.fillerDB.saveFiller(
         req.params.id,

@@ -91,15 +91,8 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
 
   async scanPath(context: LocalScanContext): Promise<Result<void>> {
     const scanResult = await Result.attemptAsync(async () => {
-      // Queue the root of the library.
-      this.#queue.push(context.library.externalKey);
-
-      const subfolders = await this.getAllScannableSubdirectories(
-        context.library.externalKey,
-      );
-
       this.#queue.push(
-        ...subfolders.map((dir) => path.join(dir.parentPath, dir.name)),
+        ...(await this.getRootFolders(context.library.externalKey)),
       );
 
       const seenPaths = new Set<string>();
@@ -227,6 +220,15 @@ export class LocalOtherVideoScanner extends FileSystemScanner {
       ),
     );
     return missingResult;
+  }
+
+  /** The folders a scan starts from; each one found adds its own subfolders. */
+  protected async getRootFolders(root: string): Promise<string[]> {
+    const subfolders = await this.getAllScannableSubdirectories(root);
+    return [
+      root,
+      ...subfolders.map((dir) => path.join(dir.parentPath, dir.name)),
+    ];
   }
 
   private async scanFolder(fullPath: string, context: LocalScanContext) {

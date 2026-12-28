@@ -293,6 +293,11 @@ export class DirectMigrationProvider implements MigrationProvider {
         migration1797896279: makeMigrationFromSqlFile(
           './sql/0065_nebulous_reavers.sql',
         ),
+        // Rebuilds media_source_library, which needs foreign keys off.
+        migration1798495393: {
+          ...makeMigrationFromSqlFile('./sql/0066_clumsy_eternity.sql'),
+          noTransaction: true,
+        },
       } satisfies Record<string, TunarrDatabaseMigration>,
       wrapWithTransaction,
     );

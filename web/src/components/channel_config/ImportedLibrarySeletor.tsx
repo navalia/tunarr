@@ -20,6 +20,7 @@ function sortLibraries(lib: MediaSourceLibrary): number {
     case 'tracks':
       return factor * 2;
     case 'other_videos':
+    case 'fillers':
     case 'music_videos':
       return factor * 1;
   }

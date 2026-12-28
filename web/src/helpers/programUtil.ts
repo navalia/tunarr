@@ -121,6 +121,7 @@ function searchItemTypeFromContentType(
     case 'tracks':
       return 'artist';
     case 'other_videos':
+    case 'fillers':
       return 'other_video';
     case 'music_videos':
       return 'music_video';

@@ -123,6 +123,7 @@ export const MediaSourceContentType = z.enum([
   'shows',
   'music_videos',
   'other_videos',
+  'fillers',
   'tracks',
 ]);
 

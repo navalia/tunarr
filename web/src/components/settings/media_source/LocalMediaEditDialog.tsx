@@ -60,6 +60,7 @@ const supportedLocalLibraryTypes = [
   'other_videos',
   'tracks',
   'music_videos',
+  'fillers',
 ] as const satisfies MediaSourceContentType[];
 
 const emptyDefaults = () =>

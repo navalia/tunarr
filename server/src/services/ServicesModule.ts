@@ -41,6 +41,8 @@ import { JellyfinMediaSourceTvShowScanner } from './scanner/JellyfinMediaSourceT
 import { LocalMovieScanner } from './scanner/LocalMovieScanner.ts';
 import { LocalMusicScanner } from './scanner/LocalMusicScanner.ts';
 import { LocalMusicVideoScanner } from './scanner/LocalMusicVideoScanner.ts';
+import { FillerLibrarySyncService } from './fillers/FillerLibrarySyncService.ts';
+import { LocalFillerScanner } from './scanner/LocalFillerScanner.ts';
 import { LocalOtherVideoScanner } from './scanner/LocalOtherVideoScanner.ts';
 import { LocalTvShowScanner } from './scanner/LocalTvShowScanner.ts';
 import type { GenericMediaSourceMovieLibraryScanner } from './scanner/MediaSourceMovieLibraryScanner.ts';
@@ -176,6 +178,8 @@ export const ServicesModule = new ContainerModule(({ bind }) => {
             KEYS.MediaSourceMusicVideoLibraryScanner,
             { name: sourceType },
           );
+        case 'fillers':
+          throw new Error('Filler libraries are only local');
       }
     },
   );
@@ -195,6 +199,8 @@ export const ServicesModule = new ContainerModule(({ bind }) => {
             return ctx.get<LocalTvShowScanner>(LocalTvShowScanner);
           case 'other_videos':
             return ctx.get<LocalOtherVideoScanner>(LocalOtherVideoScanner);
+          case 'fillers':
+            return ctx.get<LocalFillerScanner>(LocalFillerScanner);
           case 'tracks':
             return ctx.get<LocalMusicScanner>(LocalMusicScanner);
           case 'music_videos':
@@ -226,6 +232,7 @@ export const ServicesModule = new ContainerModule(({ bind }) => {
     },
   );
 
+  bind(FillerLibrarySyncService).toSelf().inSingletonScope();
   bind(MediaSourceProgressService).toSelf().inSingletonScope();
   bind(EmptyTrashService).toSelf().inSingletonScope();
   bind(MediaSourceScanCoordinator).toSelf().inSingletonScope();

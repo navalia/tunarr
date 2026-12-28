@@ -8,6 +8,7 @@ import {
   Refresh,
   Tv,
   VideoChat,
+  Campaign,
 } from '@mui/icons-material';
 import {
   Button,
@@ -89,6 +90,8 @@ export const EditMediaSourceLibrariesDialog = ({
         return <VideoChat />;
       case 'music_videos':
         return <MusicVideo />;
+      case 'fillers':
+        return <Campaign />;
     }
   }
 

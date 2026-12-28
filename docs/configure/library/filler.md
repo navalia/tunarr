@@ -72,3 +72,22 @@ On the **Channels** page in table view, use the row checkboxes to select one or 
 After applying, a notification shows how many assignments were added and how many were updated.
 
 Both dialogs apply to at most 1,000 channels at a time. With more selected, **Apply** stays disabled until you deselect enough channels.
+
+## Filler libraries
+
+A local media source of type **Fillers** keeps filler lists for you. Point it at
+a folder laid out like this, the layout
+Fillarr writes:
+
+```
+fillers/
+  commercials/<Brand>/<Brand> ~ <Title>.mp4
+  idents/<Channel>/...
+  trailers/<Brand>/...
+```
+
+After each scan there is one filler list per brand or channel folder, named such
+as `Ident · Sky Kids`. Assign it to channels like any other list. Its content
+follows the folder, so it cannot be edited by hand. When a folder has no
+playable file left, for example because a disk is not mounted, the list keeps
+its content. Anything outside those three folders is ignored.

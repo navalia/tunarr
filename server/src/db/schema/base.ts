@@ -134,6 +134,8 @@ export const MediaLibraryTypes = [
   'music_videos',
   'other_videos',
   'tracks',
+  // Local only: commercials, idents and trailers, kept as filler lists.
+  'fillers',
 ] as const;
 
 export type MediaSourceType = TupleToUnion<typeof MediaSourceTypes>;

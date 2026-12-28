@@ -8972,7 +8972,7 @@ export type GetApiMediaSourcesResponses = {
         libraries: Array<{
             id: string;
             name: string;
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             lastScannedAt?: number;
             externalKey: string;
             type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -8999,7 +8999,7 @@ export type GetApiMediaSourcesResponses = {
         libraries: Array<{
             id: string;
             name: string;
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             lastScannedAt?: number;
             externalKey: string;
             type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9023,7 +9023,7 @@ export type GetApiMediaSourcesResponses = {
         libraries: Array<{
             id: string;
             name: string;
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             lastScannedAt?: number;
             externalKey: string;
             type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9047,7 +9047,7 @@ export type GetApiMediaSourcesResponses = {
         libraries: Array<{
             id: string;
             name: string;
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             lastScannedAt?: number;
             externalKey: string;
             type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9060,7 +9060,7 @@ export type GetApiMediaSourcesResponses = {
             localPath: string;
         }>;
         type: 'local';
-        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         paths: Array<string>;
     }>;
 };
@@ -9114,7 +9114,7 @@ export type PostApiMediaSourcesData = {
             localPath: string;
         }>;
         type: 'local';
-        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         paths: Array<string>;
     };
     path?: never;
@@ -9178,7 +9178,7 @@ export type GetApiMediaSourcesByMediaSourceIdResponses = {
         libraries: Array<{
             id: string;
             name: string;
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             lastScannedAt?: number;
             externalKey: string;
             type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9205,7 +9205,7 @@ export type GetApiMediaSourcesByMediaSourceIdResponses = {
         libraries: Array<{
             id: string;
             name: string;
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             lastScannedAt?: number;
             externalKey: string;
             type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9229,7 +9229,7 @@ export type GetApiMediaSourcesByMediaSourceIdResponses = {
         libraries: Array<{
             id: string;
             name: string;
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             lastScannedAt?: number;
             externalKey: string;
             type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9253,7 +9253,7 @@ export type GetApiMediaSourcesByMediaSourceIdResponses = {
         libraries: Array<{
             id: string;
             name: string;
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             lastScannedAt?: number;
             externalKey: string;
             type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9266,7 +9266,7 @@ export type GetApiMediaSourcesByMediaSourceIdResponses = {
             localPath: string;
         }>;
         type: 'local';
-        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         paths: Array<string>;
     };
 };
@@ -9306,7 +9306,7 @@ export type GetApiMediaSourcesByIdLibrariesResponses = {
     200: Array<{
         id: string;
         name: string;
-        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         lastScannedAt?: number;
         externalKey: string;
         type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9363,7 +9363,7 @@ export type GetApiMediaSourcesByIdLibrariesResponses = {
                 localPath: string;
             }>;
             type: 'local';
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         };
     }>;
 };
@@ -9406,7 +9406,7 @@ export type PutApiMediaSourcesByIdLibrariesByLibraryIdResponses = {
     200: {
         id: string;
         name: string;
-        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         lastScannedAt?: number;
         externalKey: string;
         type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9463,7 +9463,7 @@ export type PutApiMediaSourcesByIdLibrariesByLibraryIdResponses = {
                 localPath: string;
             }>;
             type: 'local';
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         };
     };
 };
@@ -9493,7 +9493,7 @@ export type GetApiMediaLibrariesByLibraryIdResponses = {
     200: {
         id: string;
         name: string;
-        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         lastScannedAt?: number;
         externalKey: string;
         type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9506,7 +9506,7 @@ export type GetApiMediaLibrariesByLibraryIdResponses = {
             libraries: Array<{
                 id: string;
                 name: string;
-                mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+                mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
                 lastScannedAt?: number;
                 externalKey: string;
                 type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9533,7 +9533,7 @@ export type GetApiMediaLibrariesByLibraryIdResponses = {
             libraries: Array<{
                 id: string;
                 name: string;
-                mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+                mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
                 lastScannedAt?: number;
                 externalKey: string;
                 type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9557,7 +9557,7 @@ export type GetApiMediaLibrariesByLibraryIdResponses = {
             libraries: Array<{
                 id: string;
                 name: string;
-                mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+                mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
                 lastScannedAt?: number;
                 externalKey: string;
                 type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9581,7 +9581,7 @@ export type GetApiMediaLibrariesByLibraryIdResponses = {
             libraries: Array<{
                 id: string;
                 name: string;
-                mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+                mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
                 lastScannedAt?: number;
                 externalKey: string;
                 type: 'plex' | 'jellyfin' | 'emby' | 'local';
@@ -9594,7 +9594,7 @@ export type GetApiMediaLibrariesByLibraryIdResponses = {
                 localPath: string;
             }>;
             type: 'local';
-            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+            mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
             paths: Array<string>;
         };
     };
@@ -9916,7 +9916,7 @@ export type PutApiMediaSourcesByIdData = {
             localPath: string;
         }>;
         type: 'local';
-        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'tracks';
+        mediaType: 'movies' | 'shows' | 'music_videos' | 'other_videos' | 'fillers' | 'tracks';
         paths: Array<string>;
     };
     path: {
