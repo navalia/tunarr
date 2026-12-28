@@ -64,7 +64,8 @@ export function groupByFillerFolder<T extends { uuid: string; path: string }>(
 
 /**
  * True when an update asks to change what a list kept from a folder holds.
- * Saving such a list with the programs it already has is not a change.
+ * Saving such a list with the programs it already has, in any order, is not a
+ * change.
  */
 export function changesFolderContent(
   list: { sourceFolder: string | null; programIds: string[] },
@@ -73,8 +74,9 @@ export function changesFolderContent(
   if (!list.sourceFolder || !programs) {
     return false;
   }
+  const held = new Set(list.programIds);
   return (
-    programs.length !== list.programIds.length ||
-    programs.some((program, index) => program.id !== list.programIds[index])
+    programs.length !== held.size ||
+    programs.some((program) => !held.has(program.id))
   );
 }

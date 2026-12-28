@@ -336,6 +336,24 @@ export class FillerDB implements IFillerListDB {
             .select('fillerShowContent.programUuid'),
         ).as('content'),
       )
+      .select((eb) =>
+        jsonArrayFrom(
+          eb
+            .selectFrom('channelFillerShow')
+            .innerJoin(
+              'channel',
+              'channel.uuid',
+              'channelFillerShow.channelUuid',
+            )
+            .whereRef(
+              'channelFillerShow.fillerShowUuid',
+              '=',
+              'fillerShow.uuid',
+            )
+            .select(['channel.uuid as id', 'channel.number', 'channel.name'])
+            .orderBy('channel.number'),
+        ).as('channels'),
+      )
       .groupBy('fillerShow.uuid')
       .orderBy('fillerShow.name asc')
       .execute();

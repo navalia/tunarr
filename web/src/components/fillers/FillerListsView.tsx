@@ -16,10 +16,11 @@ import {
   DialogTitle,
   IconButton,
   Stack,
+  TextField,
   Tooltip,
 } from '@mui/material';
 import type { FillerList } from '@tunarr/types';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
   RouterButtonLink,
   RouterIconButtonLink,
@@ -27,6 +28,7 @@ import {
 import { EmptyState } from '../ui/EmptyState.tsx';
 import { MonoText } from '../ui/MonoText.tsx';
 import { PageHeader } from '../ui/PageHeader.tsx';
+import { SectionTabs } from '../ui/patterns/Form/SectionTabs.tsx';
 import {
   CollectionView,
   type CollectionLayout,
@@ -39,7 +41,14 @@ import {
   useTunarrTable,
 } from '../ui/table/tunarrTable.ts';
 import { useStoreBackedTableSettings } from '../ui/table/useStoreBackedTableSettings.ts';
+import { FillerChannels } from './FillerChannels.tsx';
 import { FillerListCard } from './FillerListCard.tsx';
+import {
+  FillerKinds,
+  fillerKindOf,
+  fillerTitle,
+  type FillerKind,
+} from './fillerKinds.ts';
 
 export type FillerListsViewProps = {
   fillers: FillerList[];
@@ -63,21 +72,54 @@ export const FillerListsView = ({
   const { t } = useLingui();
   const tableState = useStoreBackedTableSettings('FillerLists');
   const [pendingDelete, setPendingDelete] = useState<FillerList | null>(null);
+  const [chosenKind, setChosenKind] = useState<FillerKind | null>(null);
+  const [search, setSearch] = useState('');
+  const tabsId = useId();
+
+  // Tabs only make sense once some list is kept from a folder.
+  const hasTabs = fillers.some((filler) => fillerKindOf(filler) !== 'manual');
+  const kind =
+    chosenKind ??
+    FillerKinds.find((candidate) =>
+      fillers.some((filler) => fillerKindOf(filler) === candidate),
+    ) ??
+    'manual';
+  const kindLabels: Record<FillerKind, string> = {
+    commercials: t`Commercials`,
+    idents: t`Idents`,
+    trailers: t`Trailers`,
+    manual: t`Manual`,
+  };
+  const shownFillers = useMemo(() => {
+    const wanted = search.trim().toLocaleLowerCase();
+    return fillers.filter(
+      (filler) =>
+        (!hasTabs || fillerKindOf(filler) === kind) &&
+        filler.name.toLocaleLowerCase().includes(wanted),
+    );
+  }, [fillers, hasTabs, kind, search]);
 
   const columns = useMemo(
     () =>
       columnHelper.columns([
         columnHelper.accessor('name', {
           header: t`Name`,
-          cell: ({ getValue }) => (
+          cell: ({ row }) => (
             <Box component="span" sx={{ fontWeight: 600 }}>
-              {getValue()}
+              {fillerTitle(row.original)}
             </Box>
           ),
         }),
         columnHelper.accessor('contentCount', {
           header: t`# Programs`,
           meta: { filterVariant: 'range', filterInHeader: true, numeric: true },
+        }),
+        columnHelper.display({
+          id: 'channels',
+          header: t`Channels`,
+          cell: ({ row }) => (
+            <FillerChannels channels={row.original.channels} />
+          ),
         }),
         actionsColumn<FillerList>({
           render: ({ original: filler }) => (
@@ -116,7 +158,7 @@ export const FillerListsView = ({
 
   const table = useTunarrTable({
     columns,
-    data: fillers,
+    data: shownFillers,
     getRowId: (filler) => filler.id,
     ...tableState,
   });
@@ -206,13 +248,47 @@ export const FillerListsView = ({
           </Stack>
         }
       />
+      {fillerCount > 0 && (
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            gap: 2,
+            mb: 2,
+          }}
+        >
+          {hasTabs ? (
+            <SectionTabs
+              idPrefix={tabsId}
+              value={kind}
+              onChange={setChosenKind}
+              aria-label={t`Kind of filler`}
+              tabs={FillerKinds.map((candidate) => ({
+                id: candidate,
+                label: `${kindLabels[candidate]} (${fillers.filter((filler) => fillerKindOf(filler) === candidate).length})`,
+              }))}
+            />
+          ) : (
+            <span />
+          )}
+          <TextField
+            type="search"
+            label={t`Search by name`}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            sx={{ minWidth: 260 }}
+          />
+        </Stack>
+      )}
       <CollectionView
         aria-label={t`Filler Lists`}
         layout={layout}
         items={visibleFillers}
         getItemKey={(filler) => filler.id}
         empty={fillerCount === 0 ? empty : noMatches}
-        minCardWidth={280}
+        minCardWidth={320}
         pagination={{
           state: tableState.state.pagination,
           onChange: tableState.onPaginationChange,
@@ -250,6 +326,14 @@ export const FillerListsView = ({
               Deleting a Filler will remove all programming from the channel.
               This action cannot be undone.
             </Trans>
+            {pendingDelete?.sourceFolder && (
+              <Box component="span" sx={{ display: 'block', mt: 1 }}>
+                <Trans>
+                  This list follows a folder: the next scan creates it again,
+                  without its channels, while the folder has videos.
+                </Trans>
+              </Box>
+            )}
           </DialogContentText>
         </DialogContent>
         <DialogActions>

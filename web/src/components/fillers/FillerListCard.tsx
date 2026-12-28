@@ -1,6 +1,6 @@
 import { useThemeTokens } from '@/hooks/useTunarrTheme.ts';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { Delete, Edit, PlaylistAdd } from '@mui/icons-material';
+import { Delete, Edit, PlaylistAdd, Visibility } from '@mui/icons-material';
 import {
   Box,
   Button,
@@ -13,9 +13,14 @@ import type { FillerList } from '@tunarr/types';
 import { RouterButtonLink } from '../base/RouterButtonLink.tsx';
 import { RouterLink } from '../base/RouterLink.tsx';
 import { MonoText } from '../ui/MonoText.tsx';
+import { FillerChannels } from './FillerChannels.tsx';
+import { fillerTitle } from './fillerKinds.ts';
 
 export type FillerListCardProps = {
-  filler: Pick<FillerList, 'id' | 'name' | 'contentCount'>;
+  filler: Pick<
+    FillerList,
+    'id' | 'name' | 'contentCount' | 'sourceFolder' | 'channels'
+  >;
   onAssignChannels: () => void;
   onDelete: () => void;
 };
@@ -46,7 +51,7 @@ export const FillerListCard = ({
       <Typography
         variant="h2"
         sx={{
-          fontSize: dense ? 15 : 17,
+          fontSize: dense ? 16 : 20,
           fontWeight: 700,
           overflowWrap: 'anywhere',
         }}
@@ -57,27 +62,31 @@ export const FillerListCard = ({
           color="inherit"
           underline="hover"
         >
-          {filler.name}
+          {fillerTitle(filler)}
         </RouterLink>
       </Typography>
 
-      <Typography sx={{ color: tokens.textMuted, fontSize: 13 }}>
+      <Typography sx={{ color: tokens.textMuted, fontSize: 15 }}>
         <MonoText>{filler.contentCount}</MonoText>{' '}
         <Plural value={filler.contentCount} one="program" other="programs" />
       </Typography>
+
+      <FillerChannels channels={filler.channels} />
 
       <Stack direction="row" gap={1} sx={{ mt: 'auto', pt: 0.5 }}>
         <RouterButtonLink
           to="/library/fillers/$fillerId/edit"
           params={{ fillerId: filler.id }}
           variant="outlined"
-          startIcon={<Edit />}
+          size="large"
+          startIcon={filler.sourceFolder ? <Visibility /> : <Edit />}
           sx={{ flex: 1 }}
         >
-          <Trans>Edit</Trans>
+          {filler.sourceFolder ? <Trans>View</Trans> : <Trans>Edit</Trans>}
         </RouterButtonLink>
         <Button
           variant="outlined"
+          size="large"
           startIcon={<PlaylistAdd />}
           aria-label={t`Assign ${filler.name} to channels`}
           onClick={onAssignChannels}

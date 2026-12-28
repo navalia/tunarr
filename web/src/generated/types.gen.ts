@@ -5918,6 +5918,12 @@ export type GetApiChannelsByIdScheduleResponses = {
                     id: string;
                     name: string;
                     contentCount: number;
+                    sourceFolder?: string | null;
+                    channels?: Array<{
+                        id: string;
+                        number: number;
+                        name: string;
+                    }>;
                     streamSelectionProfileId?: string | null;
                 } | null;
                 isMissing: boolean;
@@ -6256,6 +6262,12 @@ export type GetApiChannelsByIdScheduleResponses = {
                     id: string;
                     name: string;
                     contentCount: number;
+                    sourceFolder?: string | null;
+                    channels?: Array<{
+                        id: string;
+                        number: number;
+                        name: string;
+                    }>;
                     streamSelectionProfileId?: string | null;
                 } | null;
                 isMissing: boolean;
@@ -7877,6 +7889,12 @@ export type GetApiFillerListsResponses = {
         id: string;
         name: string;
         contentCount: number;
+        sourceFolder?: string | null;
+        channels?: Array<{
+            id: string;
+            number: number;
+            name: string;
+        }>;
         programs?: Array<{
             type: 'content';
             duration: number;
@@ -8010,6 +8028,12 @@ export type GetApiFillerListsByIdResponses = {
         id: string;
         name: string;
         contentCount: number;
+        sourceFolder?: string | null;
+        channels?: Array<{
+            id: string;
+            number: number;
+            name: string;
+        }>;
         programs?: Array<{
             type: 'content';
             duration: number;
@@ -8099,6 +8123,12 @@ export type PutApiFillerListsByIdResponses = {
         id: string;
         name: string;
         contentCount: number;
+        sourceFolder?: string | null;
+        channels?: Array<{
+            id: string;
+            number: number;
+            name: string;
+        }>;
         programs?: Array<{
             type: 'content';
             duration: number;

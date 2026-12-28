@@ -304,3 +304,40 @@ describe('FillerListsView cards', () => {
     expect(screen.getAllByRole('article')).toHaveLength(2);
   });
 });
+
+describe('FillerListsView with folder lists', () => {
+  const folderList = (id: string, sourceFolder: string): FillerList => ({
+    ...filler(id, sourceFolder, 3),
+    sourceFolder,
+    channels: [{ id: 'c1', number: 7, name: 'Kids TV' }],
+  });
+  const items = [
+    folderList('a', 'idents/Sky Kids'),
+    folderList('b', 'commercials/Barilla'),
+    filler('m', 'Bumpers', 4),
+  ];
+
+  test('splits lists into tabs and shows brand and channels', async () => {
+    const { user } = renderView('cards', items);
+
+    expect(
+      screen.getByRole('article', { name: 'commercials/Barilla' }),
+    ).toHaveTextContent('Barilla');
+    expect(screen.queryByText('Bumpers')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Idents (1)' }));
+    expect(screen.getByText('Sky Kids')).toBeInTheDocument();
+    expect(screen.getByText('7 Kids TV')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Manual (1)' }));
+    expect(screen.getByText('Bumpers')).toBeInTheDocument();
+  });
+
+  test('searches by name within the tab', async () => {
+    const { user } = renderView('cards', items);
+
+    await user.type(screen.getByLabelText('Search by name'), 'zzz');
+
+    expect(screen.queryByText('Barilla')).not.toBeInTheDocument();
+  });
+});

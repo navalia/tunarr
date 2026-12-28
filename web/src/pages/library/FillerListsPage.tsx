@@ -67,7 +67,13 @@ export default function FillerListsPage() {
       {assignFiller && (
         <AssignFillerToChannelsDialog
           open
-          onClose={() => setAssignFiller(null)}
+          onClose={() => {
+            setAssignFiller(null);
+            // The channels shown for each list may have changed.
+            queryClient
+              .invalidateQueries({ queryKey: getApiFillerListsQueryKey() })
+              .catch(console.error);
+          }}
           fillerId={assignFiller.id}
           fillerName={assignFiller.name}
         />

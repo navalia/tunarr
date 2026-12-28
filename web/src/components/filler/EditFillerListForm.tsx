@@ -7,7 +7,14 @@ import {
   updateCurrentFillerList,
 } from '@/store/fillerListEditor/action.ts';
 import { Delete, Save, Tv, Undo } from '@mui/icons-material';
-import { Button, Divider, Stack, TextField, Tooltip } from '@mui/material';
+import {
+  Alert,
+  Button,
+  Divider,
+  Stack,
+  TextField,
+  Tooltip,
+} from '@mui/material';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -51,6 +58,8 @@ export function EditFillerListForm({
   const { t } = useLingui();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  // A list kept from a folder: its videos are added and removed there.
+  const folder = fillerList?.sourceFolder;
   const {
     programList,
     dirty: { programs: programsDirty },
@@ -138,6 +147,14 @@ export function EditFillerListForm({
   return (
     <Box component="form" onSubmit={handleSubmit(saveFiller, console.error)}>
       <Stack gap={2}>
+        {folder && (
+          <Alert severity="info">
+            <Trans>
+              This list follows the folder {folder}. Add or remove files there,
+              then scan the library.
+            </Trans>
+          </Alert>
+        )}
         <Controller
           control={control}
           name="name"
@@ -171,16 +188,18 @@ export function EditFillerListForm({
             >
               <Trans>Programming</Trans>
             </Typography>
-            <Button
-              disableRipple
-              component="button"
-              onClick={() => clearCurrentFillerList()}
-              startIcon={<Delete />}
-              variant="outlined"
-              disabled={isEmpty(fillerListPrograms)}
-            >
-              <Trans>Clear All</Trans>
-            </Button>
+            {!folder && (
+              <Button
+                disableRipple
+                component="button"
+                onClick={() => clearCurrentFillerList()}
+                startIcon={<Delete />}
+                variant="outlined"
+                disabled={isEmpty(fillerListPrograms)}
+              >
+                <Trans>Clear All</Trans>
+              </Button>
+            )}
             {programsDirty && (
               <Button
                 disableRipple
@@ -192,20 +211,22 @@ export function EditFillerListForm({
                 <Trans>Reset</Trans>
               </Button>
             )}
-            <Tooltip
-              title={t`Add TV Shows or Movies to filler`}
-              placement="right"
-            >
-              <Button
-                disableRipple
-                component="button"
-                onClick={() => navToProgramming()}
-                startIcon={<Tv />}
-                variant="contained"
+            {!folder && (
+              <Tooltip
+                title={t`Add TV Shows or Movies to filler`}
+                placement="right"
               >
-                <Trans>Add Media</Trans>
-              </Button>
-            </Tooltip>
+                <Button
+                  disableRipple
+                  component="button"
+                  onClick={() => navToProgramming()}
+                  startIcon={<Tv />}
+                  variant="contained"
+                >
+                  <Trans>Add Media</Trans>
+                </Button>
+              </Tooltip>
+            )}
             <Button
               disabled={
                 !isValid ||
@@ -227,6 +248,7 @@ export function EditFillerListForm({
             programListSelector={(s) => s.fillerListEditor.programList}
             enableDnd={false}
             enableRowEdit={false}
+            enableRowDelete={!folder}
             showProgramCount
             deleteProgram={deleteProgramAtIndex}
             virtualListProps={{

@@ -40,6 +40,8 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
           name: f.name,
           contentCount: f.content.length,
           streamSelectionProfileId: f.streamSelectionProfileId ?? null,
+          sourceFolder: f.sourceFolder,
+          channels: f.channels,
         })),
       );
     },
@@ -68,6 +70,7 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
         name: filler.name,
         contentCount: filler.fillerContent.length,
         streamSelectionProfileId: filler.streamSelectionProfileId ?? null,
+        sourceFolder: filler.sourceFolder,
       });
     },
   );
@@ -172,6 +175,7 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
         name: result.name,
         contentCount: result.fillerContent.length,
         streamSelectionProfileId: result.streamSelectionProfileId ?? null,
+        sourceFolder: result.sourceFolder,
       });
     },
   );

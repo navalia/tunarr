@@ -44,7 +44,9 @@ describe('filler folders', () => {
     const list = { sourceFolder: 'idents/Sky', programIds: ['a', 'b'] };
     expect(changesFolderContent(list, [{ id: 'a' }, { id: 'b' }])).toBe(false);
     expect(changesFolderContent(list, undefined)).toBe(false);
-    expect(changesFolderContent(list, [{ id: 'b' }, { id: 'a' }])).toBe(true);
+    expect(changesFolderContent(list, [{ id: 'b' }, { id: 'a' }])).toBe(false);
+    expect(changesFolderContent(list, [{ id: 'a' }])).toBe(true);
+    expect(changesFolderContent(list, [{ id: 'a' }, { id: 'c' }])).toBe(true);
     expect(
       changesFolderContent({ ...list, sourceFolder: null }, [{ id: 'c' }]),
     ).toBe(false);
