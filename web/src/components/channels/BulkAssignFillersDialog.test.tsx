@@ -116,7 +116,7 @@ describe('BulkAssignFillersDialog', () => {
   test('replace mode asks for confirmation before sending', async () => {
     const { user } = renderDialog();
 
-    await user.click(screen.getByLabelText('Replace all existing fillers'));
+    await user.click(screen.getByLabelText('Replace existing fillers'));
     await user.click(screen.getByText('Bumpers'));
     await user.click(screen.getByRole('button', { name: /Apply to/ }));
 

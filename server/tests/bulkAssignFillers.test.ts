@@ -179,7 +179,7 @@ describe('POST /channels/bulk/fillers', () => {
       mode: 'add',
     });
     expect(first.statusCode, first.body).toBe(200);
-    expect(first.json()).toEqual({ added: 1, updated: 0 });
+    expect(first.json()).toMatchObject({ added: 1, updated: 0 });
 
     const second = await bulkAssign({
       channelIds,
@@ -190,7 +190,7 @@ describe('POST /channels/bulk/fillers', () => {
       mode: 'add',
     });
     expect(second.statusCode, second.body).toBe(200);
-    expect(second.json()).toEqual({ added: 3, updated: 1 });
+    expect(second.json()).toMatchObject({ added: 3, updated: 1 });
 
     const existing = fillersFor(channelIds[0]).find(
       (row) => row.fillerShowUuid === fillerIds[0],
@@ -206,7 +206,7 @@ describe('POST /channels/bulk/fillers', () => {
       mode: 'replace',
     });
     expect(res.statusCode, res.body).toBe(200);
-    expect(res.json()).toEqual({ added: 2, updated: 0 });
+    expect(res.json()).toMatchObject({ added: 2, updated: 0 });
 
     for (const channelId of channelIds) {
       const rows = fillersFor(channelId);

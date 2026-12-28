@@ -29,12 +29,15 @@ import {
   useBulkAssignFillers,
 } from '../../hooks/useBulkAssignFillers.tsx';
 import { BulkAssignChannelLimitAlert } from './BulkAssignChannelLimitAlert.tsx';
+import { FillerRoleNote } from './FillerRoleNote.tsx';
 
 type Props = {
   open: boolean;
   onClose: () => void;
   fillerId: string;
   fillerName: string;
+  // Idents and trailers take no weight or cooldown.
+  slotFiller?: boolean;
 };
 
 export function AssignFillerToChannelsDialog({
@@ -42,6 +45,7 @@ export function AssignFillerToChannelsDialog({
   onClose,
   fillerId,
   fillerName,
+  slotFiller = false,
 }: Props) {
   const { t } = useLingui();
   const { data, isPending, isError, refetch } = useQuery(getChannelsOptions());
@@ -119,13 +123,19 @@ export function AssignFillerToChannelsDialog({
           </Typography>
         ) : (
           <>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            {slotFiller && <FillerRoleNote />}
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mb: 1 }}
+              hidden={slotFiller}
+            >
               <Trans>
                 Weight is relative to the channel's other filler lists. Channels
                 that already have this list get the new weight and cooldown.
               </Trans>
             </Typography>
-            <Box sx={{ mb: 2 }}>
+            <Box sx={{ mb: 2 }} hidden={slotFiller}>
               <Typography variant="caption" color="text.secondary">
                 <Trans>Relative weight</Trans>
               </Typography>

@@ -438,7 +438,7 @@ export class FillerDB implements IFillerListDB {
   bulkAssignFillers(
     request: BulkAssignFillersRequest,
     idChunkSize = 500,
-  ): BulkAssignFillersResponse {
+  ): Pick<BulkAssignFillersResponse, 'added' | 'updated'> {
     const fillerIds = request.fillers.map((f) => f.fillerShowId);
     const channelIdChunks = chunk(request.channelIds, idChunkSize);
     const fillerIdChunks = chunk(fillerIds, idChunkSize);

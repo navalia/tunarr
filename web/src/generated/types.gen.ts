@@ -3843,6 +3843,12 @@ export type BulkAssignFillersResponses = {
     200: {
         added: number;
         updated: number;
+        scheduled: number;
+        skippedChannels: Array<string>;
+        failedChannels: Array<{
+            name: string;
+            error: string;
+        }>;
     };
 };
 

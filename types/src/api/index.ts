@@ -657,8 +657,14 @@ export type BulkAssignFillersRequest = z.infer<
 >;
 
 export const BulkAssignFillersResponseSchema = z.object({
+  // Flex filler assignments.
   added: z.number(),
   updated: z.number(),
+  // Channels whose slots took pre or post-roll.
+  scheduled: z.number(),
+  // Names of channels without a slot to take it.
+  skippedChannels: z.array(z.string()),
+  failedChannels: z.array(z.object({ name: z.string(), error: z.string() })),
 });
 
 export type BulkAssignFillersResponse = z.infer<

@@ -17,6 +17,14 @@ function isKindFolder(name: string): name is FillerKindFolder {
   return Object.hasOwn(FillerKindFolders, name);
 }
 
+/** The kind of a list's `<kind>/<brand>` folder, if it follows one. */
+export function fillerKindFolderOf(
+  sourceFolder: string | null,
+): FillerKindFolder | undefined {
+  const kind = sourceFolder?.split('/')[0] ?? '';
+  return isKindFolder(kind) ? kind : undefined;
+}
+
 /**
  * Returns the `<kind>/<brand>` folder a file belongs to, however deep it is
  * under it, or nothing when it is not inside one.

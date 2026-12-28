@@ -67,6 +67,7 @@ import { MaterializeLineupCommand } from '../commands/MaterializeLineupCommand.t
 import { MaterializeProgramGroupings } from '../commands/MaterializeProgramGroupings.ts';
 import { MaterializeProgramsCommand } from '../commands/MaterializeProgramsCommand.ts';
 import { RegenerateChannelLineupCommand } from '../commands/RegenerateChannelLineupCommand.ts';
+import { FillerAssignmentService } from '../services/fillers/FillerAssignmentService.ts';
 import { container } from '../container.ts';
 import { sessionToApiSession } from '../db/converters/sessionConverter.ts';
 import { transcodeConfigOrmToDto } from '../db/converters/transcodeConfigConverters.ts';
@@ -512,8 +513,10 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
       },
     },
     async (req, res) => {
-      const result = Result.attempt(() =>
-        req.serverCtx.fillerDB.bulkAssignFillers(req.body),
+      const result = await Result.attemptAsync(() =>
+        container
+          .get<FillerAssignmentService>(FillerAssignmentService)
+          .assign(req.body),
       );
       if (result.isFailure()) {
         const badRequest = findBadRequestError(result.error);

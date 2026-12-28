@@ -51,7 +51,7 @@ export interface IFillerListDB {
   bulkAssignFillers(
     request: BulkAssignFillersRequest,
     idChunkSize?: number,
-  ): BulkAssignFillersResponse;
+  ): Pick<BulkAssignFillersResponse, 'added' | 'updated'>;
 }
 
 export type FillerShowWithContent = FillerShowOrm & {

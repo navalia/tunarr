@@ -1,0 +1,214 @@
+import type {
+  BulkAssignFillersRequest,
+  BulkAssignFillersResponse,
+  LineupSchedule,
+} from '@tunarr/types/api';
+import { inArray } from 'drizzle-orm';
+import { inject, injectable } from 'inversify';
+import { isEqual } from 'lodash-es';
+import type { IChannelDB } from '../../db/interfaces/IChannelDB.ts';
+import type { IFillerListDB } from '../../db/interfaces/IFillerListDB.ts';
+import { Channel } from '../../db/schema/Channel.ts';
+import { FillerShow } from '../../db/schema/FillerShow.ts';
+import type { DrizzleDBAccess } from '../../db/schema/index.ts';
+import { GenericBadRequestError } from '../../types/errors.ts';
+import { KEYS } from '../../types/inject.ts';
+import { InjectLogger } from '../../util/inject.ts';
+import type { Logger } from '../../util/logging/LoggerFactory.ts';
+import type { ChannelLineupLock } from '../ChannelLineupLock.ts';
+import { SlotCycleBoundaryService } from '../scheduling/SlotCycleBoundaryService.ts';
+import { TVGuideService } from '../TvGuideService.ts';
+import {
+  fillerRoleOf,
+  withSlotFillers,
+  type SlotRoleFiller,
+} from './fillerRoles.ts';
+
+type ChannelRef = { uuid: string; name: string };
+
+/**
+ * Assigns filler lists to channels according to their kind: idents and trailers
+ * become the pre and post-roll of the channel's slots, the others its flex
+ * filler.
+ */
+@injectable()
+export class FillerAssignmentService {
+  @InjectLogger() declare private readonly logger: Logger;
+
+  constructor(
+    @inject(KEYS.DrizzleDB) private drizzle: DrizzleDBAccess,
+    @inject(KEYS.FillerListDB) private fillerDB: IFillerListDB,
+    @inject(KEYS.ChannelDB) private channelDB: IChannelDB,
+    @inject(TVGuideService) private tvGuideService: TVGuideService,
+    @inject(KEYS.ChannelLineupLock) private lineupLock: ChannelLineupLock,
+    @inject(SlotCycleBoundaryService)
+    private boundaryService: SlotCycleBoundaryService,
+  ) {}
+
+  /**
+   * Channels without a slot schedule cannot take a pre or post-roll and are
+   * reported as skipped; one whose schedule fails to rebuild is left as it was
+   * and reported as failed.
+   *
+   * @throws GenericBadRequestError when a channel or list does not exist.
+   */
+  async assign(
+    request: BulkAssignFillersRequest,
+  ): Promise<BulkAssignFillersResponse> {
+    const channels = this.drizzle
+      .select({ uuid: Channel.uuid, name: Channel.name })
+      .from(Channel)
+      .where(inArray(Channel.uuid, request.channelIds))
+      .all();
+    const lists = this.drizzle
+      .select({ uuid: FillerShow.uuid, sourceFolder: FillerShow.sourceFolder })
+      .from(FillerShow)
+      .where(
+        inArray(
+          FillerShow.uuid,
+          request.fillers.map((filler) => filler.fillerShowId),
+        ),
+      )
+      .all();
+    this.assertAllFound(request, channels, lists);
+
+    const roles = new Map(
+      lists.map((list) => [list.uuid, fillerRoleOf(list.sourceFolder)]),
+    );
+    const channelFillers = request.fillers.filter(
+      (filler) => roles.get(filler.fillerShowId) === 'channel',
+    );
+    const slotFillers = request.fillers.flatMap(
+      ({ fillerShowId }): SlotRoleFiller[] => {
+        const role = roles.get(fillerShowId);
+        return role === 'pre' || role === 'post'
+          ? [{ fillerListId: fillerShowId, role }]
+          : [];
+      },
+    );
+
+    const response: BulkAssignFillersResponse = {
+      added: 0,
+      updated: 0,
+      scheduled: 0,
+      skippedChannels: [],
+      failedChannels: [],
+    };
+    if (channelFillers.length > 0) {
+      const { added, updated } = this.fillerDB.bulkAssignFillers({
+        ...request,
+        fillers: channelFillers,
+      });
+      response.added = added;
+      response.updated = updated;
+    }
+
+    if (slotFillers.length === 0) {
+      return response;
+    }
+
+    // One at a time: each rebuild takes a scheduling worker.
+    for (const channel of channels) {
+      try {
+        const applied = await this.lineupLock.run(channel.uuid, () =>
+          this.applyToSchedule(channel.uuid, slotFillers, request.mode),
+        );
+        if (applied) {
+          response.scheduled++;
+        } else {
+          response.skippedChannels.push(channel.name);
+        }
+      } catch (e) {
+        this.logger.error(
+          e,
+          'Could not set pre and post-roll on channel %s',
+          channel.name,
+        );
+        response.failedChannels.push({
+          name: channel.name,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    }
+    return response;
+  }
+
+  private assertAllFound(
+    request: BulkAssignFillersRequest,
+    channels: ChannelRef[],
+    lists: { uuid: string }[],
+  ) {
+    const channelIds = new Set(channels.map((channel) => channel.uuid));
+    const listIds = new Set(lists.map((list) => list.uuid));
+    const problems: string[] = [];
+    const missingChannels = request.channelIds.filter(
+      (id) => !channelIds.has(id),
+    );
+    const missingLists = request.fillers
+      .map((filler) => filler.fillerShowId)
+      .filter((id) => !listIds.has(id));
+    if (missingChannels.length > 0) {
+      problems.push(`unknown channel IDs: ${missingChannels.join(', ')}`);
+    }
+    if (missingLists.length > 0) {
+      problems.push(`unknown filler list IDs: ${missingLists.join(', ')}`);
+    }
+    if (problems.length > 0) {
+      throw new GenericBadRequestError(problems.join('; '));
+    }
+  }
+
+  /** @returns false when the channel has no slot that could take the lists. */
+  private async applyToSchedule(
+    channelId: string,
+    fillers: SlotRoleFiller[],
+    mode: BulkAssignFillersRequest['mode'],
+  ): Promise<boolean> {
+    const previous = await this.channelDB.loadChannelAndLineup(channelId);
+    const current = previous?.lineup.schedule;
+    if (!previous || !current) {
+      return false;
+    }
+    const schedule = withSlotFillers(current, fillers, mode);
+    if (!schedule) {
+      return false;
+    }
+    // Rebuilding moves what is on air, so an unchanged schedule is left alone.
+    if (!isEqual(schedule, current)) {
+      await this.saveSchedule(channelId, previous, schedule);
+    }
+    return true;
+  }
+
+  private async saveSchedule(
+    channelId: string,
+    previous: NonNullable<
+      Awaited<ReturnType<IChannelDB['loadChannelAndLineup']>>
+    >,
+    schedule: LineupSchedule,
+  ) {
+    const programs =
+      previous.lineup.scheduleProgramIds ??
+      (await this.channelDB.getChannelProgramIds(channelId));
+    const seed = previous.lineup.scheduleSeed;
+    const saved = await this.channelDB.updateLineup(
+      channelId,
+      schedule.type === 'time'
+        ? { type: 'time', schedule, programs, seed }
+        : { type: 'random', schedule, programs, seed },
+    );
+
+    if (saved?.rebuildEachCycle) {
+      await this.boundaryService.applyScheduleEdit(
+        channelId,
+        {
+          startTime: previous.channel.startTime,
+          lineup: previous.lineup,
+        },
+        Date.now(),
+        programs,
+      );
+    }
+    await this.tvGuideService.updateCachedChannel(channelId, true);
+  }
+}

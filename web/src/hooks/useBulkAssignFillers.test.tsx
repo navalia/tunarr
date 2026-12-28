@@ -64,7 +64,13 @@ beforeEach(() => {
 describe('useBulkAssignFillers', () => {
   test('on success, reports the counts and refreshes each channel', async () => {
     mocks.bulkAssignFillers.mockResolvedValue({
-      data: { added: 2, updated: 1 },
+      data: {
+        added: 2,
+        updated: 1,
+        scheduled: 0,
+        skippedChannels: [],
+        failedChannels: [],
+      },
     });
     const onSuccess = vi.fn();
     const { result, invalidate } = renderBulkAssign(onSuccess);
@@ -81,6 +87,28 @@ describe('useBulkAssignFillers', () => {
         queryKey: getChannelsByNumberV2Options({ path: { id } }).queryKey,
       });
     }
+  });
+
+  test('warns about the channels that took no pre or post-roll', async () => {
+    mocks.bulkAssignFillers.mockResolvedValue({
+      data: {
+        added: 0,
+        updated: 0,
+        scheduled: 1,
+        skippedChannels: ['Manual'],
+        failedChannels: [],
+      },
+    });
+    const { result } = renderBulkAssign(vi.fn());
+
+    result.current.mutate({ body });
+
+    await waitFor(() =>
+      expect(mocks.enqueueSnackbar).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: 'warning', persist: true }),
+      ),
+    );
+    expect(mocks.enqueueSnackbar).toHaveBeenCalledTimes(2);
   });
 
   test('on a 400, shows the server message and does not close', async () => {

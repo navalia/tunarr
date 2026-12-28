@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import type { FillerList } from '@tunarr/types';
 import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
+import { isSlotFiller } from '../../components/fillers/fillerKinds.ts';
 import { AssignFillerToChannelsDialog } from '../../components/fillers/AssignFillerToChannelsDialog.tsx';
 import { FillerListsView } from '../../components/fillers/FillerListsView.tsx';
 import {
@@ -67,6 +68,7 @@ export default function FillerListsPage() {
       {assignFiller && (
         <AssignFillerToChannelsDialog
           open
+          slotFiller={isSlotFiller(assignFiller)}
           onClose={() => {
             setAssignFiller(null);
             // The channels shown for each list may have changed.

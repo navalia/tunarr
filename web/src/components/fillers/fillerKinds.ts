@@ -41,3 +41,11 @@ export function firstFillerKind(
     ) ?? 'manual'
   );
 }
+
+/** Idents and trailers go around each program instead of into flex. */
+export function isSlotFiller(
+  filler: Pick<FillerList, 'sourceFolder'>,
+): boolean {
+  const kind = fillerKindOf(filler);
+  return kind === 'idents' || kind === 'trailers';
+}

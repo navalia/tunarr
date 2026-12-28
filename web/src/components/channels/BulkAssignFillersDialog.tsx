@@ -38,11 +38,13 @@ import {
 import { fillerListsQuery } from '../../hooks/useFillerLists.ts';
 import { BulkAssignChannelLimitAlert } from '../fillers/BulkAssignChannelLimitAlert.tsx';
 import { FillerKindTabs } from '../fillers/FillerKindTabs.tsx';
+import { FillerRoleNote } from '../fillers/FillerRoleNote.tsx';
 import {
   fillerKindOf,
   fillerTitle,
   firstFillerKind,
   hasFillerKinds,
+  isSlotFiller,
   type FillerKind,
 } from '../fillers/fillerKinds.ts';
 import {
@@ -95,6 +97,9 @@ export function BulkAssignFillersDialog({
     selectedFillers.has(filler.id),
   );
   const allShownSelected = shownSelected.length === shownFillers.length;
+  const hasSlotSelection = allFillers.some(
+    (filler) => selectedFillers.has(filler.id) && isSlotFiller(filler),
+  );
 
   const toggleFiller = (filler: FillerList) => {
     if (selectedFillers.has(filler.id)) {
@@ -207,7 +212,7 @@ export function BulkAssignFillersDialog({
               onChange={(_, checked) => setReplaceMode(checked)}
             />
           }
-          label={t`Replace all existing fillers`}
+          label={t`Replace existing fillers`}
           sx={{ mb: 1 }}
         />
         {hasTabs && (
@@ -264,6 +269,7 @@ export function BulkAssignFillersDialog({
             other="# lists selected"
           />
         </Typography>
+        {hasSlotSelection && <FillerRoleNote />}
         {shownFillers.length === 0 && (
           <Typography color="text.secondary" sx={{ py: 2 }}>
             <Trans>No filler lists to show.</Trans>
@@ -298,7 +304,7 @@ export function BulkAssignFillersDialog({
                     }
                   />
                 </ListItemButton>
-                {selection !== undefined && (
+                {selection !== undefined && !isSlotFiller(filler) && (
                   <Box sx={{ pl: 7, pr: 2, pb: 1 }}>
                     <BulkAssignFillerSettings
                       value={selection}
@@ -378,13 +384,14 @@ export function BulkAssignFillersDialog({
         <DialogContent>
           <DialogContentText>
             <Trans>
-              This removes every filler list currently assigned to{' '}
+              On{' '}
               <Plural
                 value={selectedChannelIds.length}
                 one="# channel"
                 other="# channels"
-              />{' '}
-              and assigns only the selected lists.
+              />
+              , the selected lists replace the ones with the same role: flex
+              filler, pre-roll or post-roll.
             </Trans>
           </DialogContentText>
         </DialogContent>
