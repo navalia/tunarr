@@ -207,11 +207,10 @@ export class FillerPickerV2 implements IFillerPicker {
           (min, p) => Math.min(min, p.duration),
           Number.MAX_SAFE_INTEGER,
         );
+        // Wait only for the cooldown: the shortest program just tells whether
+        // anything would still fit once it is over.
         if (shortestProgram + timeUntilListIsCandidate <= maxFillerDuration) {
-          minimumWait = Math.min(
-            minimumWait,
-            shortestProgram + timeUntilListIsCandidate,
-          );
+          minimumWait = Math.min(minimumWait, timeUntilListIsCandidate);
           this.logger.trace('New minimumWait: %d', minimumWait);
         }
       }

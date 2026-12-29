@@ -961,9 +961,10 @@ describe('FillerPickerV2', () => {
       );
 
       expect(result.minimumWait).toBeGreaterThanOrEqual(0);
-      // Played filler 30 seconds ago, cooldown is a minute. program is 10 seconds long = 40 seconds
+      // Played 30 seconds ago with a one minute cooldown: 30 seconds left. The
+      // program's own length must not be added to the wait.
       expect(result.minimumWait).toEqual(
-        dayjs.duration({ seconds: 40 }).asMilliseconds(),
+        dayjs.duration({ seconds: 30 }).asMilliseconds(),
       );
     });
 
