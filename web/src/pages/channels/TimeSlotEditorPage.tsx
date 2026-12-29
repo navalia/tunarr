@@ -257,6 +257,7 @@ export default function TimeSlotEditorPage() {
       },
       {
         onSuccess(data) {
+          snackbar.enqueueSnackbar(t`Schedule saved.`, { variant: 'success' });
           notifyScheduleEdit(data.scheduleEdit);
           reset({ ...schedule, rebuildEachCycle }, { keepDirty: false });
         },
@@ -671,6 +672,7 @@ export default function TimeSlotEditorPage() {
           variant="contained"
           // disabled={(!isValid || !isDirty) && !programsDirty}
           disabled={unavailableSlotCount > 0}
+          loading={updateLineupMutation.isPending}
           onClick={() => onSave()}
         >
           <Trans>Save</Trans>

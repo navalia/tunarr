@@ -193,7 +193,8 @@ export default function RandomSlotEditorPage() {
   }, [reset]);
 
   const onSave = () => {
-    const { rebuildEachCycle, ...value } = getValues();
+    const submitted = getValues();
+    const { rebuildEachCycle, ...value } = submitted;
     const schedule: RandomSlotSchedule = {
       ...value,
       // Index is controlled by the field array functions
@@ -216,7 +217,9 @@ export default function RandomSlotEditorPage() {
       },
       {
         onSuccess(data) {
+          snackbar.enqueueSnackbar(t`Schedule saved.`, { variant: 'success' });
           notifyScheduleEdit(data.scheduleEdit);
+          reset(submitted, { keepDirty: false });
         },
       },
     );
@@ -402,6 +405,7 @@ export default function RandomSlotEditorPage() {
         <Button
           variant="contained"
           disabled={unavailableSlotCount > 0}
+          loading={updateLineupMutation.isPending}
           onClick={() => onSave()}
         >
           <Trans>Save</Trans>
