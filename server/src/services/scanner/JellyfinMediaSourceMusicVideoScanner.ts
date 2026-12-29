@@ -74,7 +74,10 @@ export class JellyfinMediaSourceMusicVideoScanner extends MediaSourceMusicVideoS
     libraryKey: string,
     context: ScanContext<JellyfinApiClient>,
   ): Promise<number> {
-    const _ = await context.apiClient.getChildItemCount(libraryKey, 'Video');
+    const _ = await context.apiClient.getChildItemCount(
+      libraryKey,
+      'MusicVideo',
+    );
     return _.getOrThrow();
   }
 

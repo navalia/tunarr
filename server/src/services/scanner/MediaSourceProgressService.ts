@@ -60,7 +60,12 @@ export class MediaSourceProgressService extends Emitter {
     });
   }
 
-  scanProgress(libraryId: string, percentComplete: number) {
+  scanProgress(libraryId: string, rawPercent: number) {
+    // Scanners divide by the size the media server reports, which can be lower
+    // than what it then returns, even zero.
+    const percentComplete = Number.isFinite(rawPercent)
+      ? Math.min(Math.max(rawPercent, 0), 100)
+      : 0;
     this.emit('scanProgress', libraryId, percentComplete);
     const existing = this.#scanDetails.get(libraryId);
     if (existing) {

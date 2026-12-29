@@ -74,7 +74,10 @@ export class EmbyMediaSourceMusicVideoScanner extends MediaSourceMusicVideoScann
     libraryKey: string,
     context: ScanContext<EmbyApiClient>,
   ): Promise<number> {
-    const _ = await context.apiClient.getChildItemCount(libraryKey, 'Video');
+    const _ = await context.apiClient.getChildItemCount(
+      libraryKey,
+      'MusicVideo',
+    );
     return _.getOrThrow();
   }
 
