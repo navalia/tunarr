@@ -364,7 +364,10 @@ export class StreamProgramCalculator {
         {
           // Plays since this item began must not change the answer, so that
           // tuning in again mid-item gets the same clip.
-          plays: plays.filter((play) => play.playedAt.getTime() < beginMs),
+          // History dates drop the fraction of a millisecond lineup times have.
+          plays: plays.filter(
+            (play) => play.playedAt.getTime() < Math.floor(beginMs),
+          ),
           repeatCooldownMs,
           maxDurationMs,
           airTimeOf: () => beginMs,
@@ -404,6 +407,16 @@ export class StreamProgramCalculator {
     remainingMs: number,
     nowMs: number,
   ) {
+    // The held list airs right after: nothing from it, dated or not, airs here.
+    if (flex.heldFillerListId) {
+      return {
+        lists: lists.filter(
+          (list) => list.fillerShowUuid !== flex.heldFillerListId,
+        ),
+        streamDuration: remainingMs,
+      };
+    }
+
     const fillerConfig = flex.fillerConfig;
     const candidates: PriorityCandidate<ProgramOrmWithExternalIds>[] =
       lists.flatMap((list) => {
@@ -435,7 +448,7 @@ export class StreamProgramCalculator {
     const request = { plays, repeatCooldownMs, seedMs: nowMs };
 
     const isFirst = !plays.some(
-      (play) => play.playedAt.getTime() >= flex.programBeginMs,
+      (play) => play.playedAt.getTime() >= Math.floor(flex.programBeginMs),
     );
     if (isFirst) {
       const first = pickPriority(candidates, {
@@ -531,6 +544,8 @@ export class StreamProgramCalculator {
         let durationMs = lineupItem.durationMs;
         let expiredTitle: Maybe<string>;
         let origin: CommercialStreamLineupItem['origin'] = 'scheduled';
+        // How far into the slot its clip has been playing.
+        let clipElapsed = timeElapsed;
 
         const { fillerListId } = lineupItem;
         const beginMs = timestamp - timeElapsed;
@@ -558,11 +573,38 @@ export class StreamProgramCalculator {
             substitute &&
             (await this.programDB.getStreamProgramById(substitute.programId));
           startOffset = 0;
+
+          // A shorter clip ahead of a program ends with its slot, so that no
+          // flex comes between the two.
+          const leadMs =
+            substitute &&
+            backingItem &&
+            leadsIntoProgram(channelLineup, currentProgramIndex)
+              ? lineupItem.durationMs - backingItem.duration
+              : 0;
+          if (leadMs > STREAM_TAIL_SLACK_MS) {
+            if (timeElapsed < leadMs) {
+              return {
+                program: {
+                  ...createOfflineStreamLineupItem(
+                    leadMs - timeElapsed,
+                    beginMs,
+                  ),
+                  heldFillerListId: fillerListId,
+                  expiredTitle,
+                },
+                timeElapsed: 0,
+                programIndex: currentProgramIndex,
+              };
+            }
+            clipElapsed = timeElapsed - leadMs;
+          }
+
           // Nothing valid, or a shorter clip that already ended: the rest of
           // the slot is flex.
           if (
             !backingItem ||
-            backingItem.duration - timeElapsed <= STREAM_TAIL_SLACK_MS
+            backingItem.duration - clipElapsed <= STREAM_TAIL_SLACK_MS
           ) {
             return {
               program: {
@@ -577,13 +619,13 @@ export class StreamProgramCalculator {
             };
           }
           durationMs = backingItem.duration;
-          streamDuration = Math.min(streamDuration, durationMs - timeElapsed);
+          streamDuration = Math.min(streamDuration, durationMs - clipElapsed);
         }
 
         program = {
           duration: durationMs,
           type: 'offline',
-          programBeginMs: timestamp - timeElapsed,
+          programBeginMs: timestamp - clipElapsed,
           streamDuration,
         };
 
@@ -597,7 +639,7 @@ export class StreamProgramCalculator {
           const baseItem = {
             duration: durationMs,
             program: { ...backingItem, mediaSourceId },
-            programBeginMs: timestamp - timeElapsed,
+            programBeginMs: timestamp - clipElapsed,
             streamDuration,
           };
 
@@ -629,7 +671,7 @@ export class StreamProgramCalculator {
 
         return {
           program,
-          timeElapsed,
+          timeElapsed: clipElapsed,
           programIndex: currentProgramIndex,
         };
       }
@@ -878,6 +920,20 @@ export class StreamProgramCalculator {
       streamDuration,
     };
   }
+}
+
+/** Whether only other fillers stand between this lineup item and a program. */
+function leadsIntoProgram(lineup: Lineup, index: number) {
+  for (let step = 1; step < lineup.items.length; step++) {
+    const next = lineup.items[(index + step) % lineup.items.length];
+    if (next?.type !== 'content') {
+      return false;
+    }
+    if (!isNonEmptyString(next.fillerListId)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function calculateStreamDuration(

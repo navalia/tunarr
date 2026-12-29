@@ -111,6 +111,8 @@ export type OfflineStreamLineupItem = BaseStreamLineupItem & {
   type: 'offline';
   duration: number;
   fillerConfig?: OfflineFillerConfig;
+  /** A list that airs right after this break, so the break leaves it alone. */
+  heldFillerListId?: string;
 };
 
 type BaseContentBackedStreamLineupItem = BaseStreamLineupItem & {
