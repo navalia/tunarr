@@ -12,7 +12,9 @@ import { FillerListsView } from '../../components/fillers/FillerListsView.tsx';
 import {
   deleteApiFillerListsByIdMutation,
   getApiFillerListsQueryKey,
+  removeChannelFillerListMutation,
 } from '../../generated/@tanstack/react-query.gen.ts';
+import { getApiErrorMessage } from '../../helpers/apiError.ts';
 import { useFillerLists } from '../../hooks/useFillerLists.ts';
 
 export default function FillerListsPage() {
@@ -48,6 +50,19 @@ export default function FillerListsPage() {
     },
   });
 
+  const removeChannel = useMutation({
+    ...removeChannelFillerListMutation(),
+    // The channel, its schedule and the lists shown all changed.
+    onSuccess: () => queryClient.invalidateQueries(),
+    onError: (error) => {
+      const reason = getApiErrorMessage(error);
+      snackbar.enqueueSnackbar({
+        message: <Trans>Could not remove the list: {reason}</Trans>,
+        variant: 'error',
+      });
+    },
+  });
+
   const openFiller = useCallback(
     (filler: FillerList) => {
       navigate({
@@ -66,6 +81,11 @@ export default function FillerListsPage() {
         onAssignChannels={setAssignFiller}
         onReset={() => setResetting(true)}
         commercialsSettings={<ChannelPaddingPanel />}
+        onRemoveChannel={(filler, channel) => {
+          removeChannel.mutate({
+            path: { id: channel.id, fillerListId: filler.id },
+          });
+        }}
         onDeleteFiller={(filler) => {
           deleteFillerList.mutate({ path: { id: filler.id } });
         }}

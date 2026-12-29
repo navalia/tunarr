@@ -554,6 +554,36 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
     },
   );
 
+  fastify.delete(
+    '/channels/:id/filler-lists/:fillerListId',
+    {
+      schema: {
+        operationId: 'removeChannelFillerList',
+        tags: ['Channels'],
+        params: z.object({
+          id: z.string().uuid(),
+          fillerListId: z.string().uuid(),
+        }),
+        response: {
+          204: z.void(),
+          400: z.object({ message: z.string() }),
+        },
+      },
+    },
+    async (req, res) => {
+      const result = await Result.attemptAsync(() =>
+        container
+          .get<FillerAssignmentService>(FillerAssignmentService)
+          .removeFromChannel(req.params.id, req.params.fillerListId),
+      );
+      // A schedule that cannot be rebuilt says why, such as a missing show.
+      if (result.isFailure()) {
+        return res.status(400).send({ message: result.error.message });
+      }
+      return res.status(204).send();
+    },
+  );
+
   fastify.get(
     '/channels/bulk/padding',
     {

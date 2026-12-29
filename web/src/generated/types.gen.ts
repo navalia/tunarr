@@ -4055,6 +4055,34 @@ export type ResetFillersResponses = {
 
 export type ResetFillersResponse = ResetFillersResponses[keyof ResetFillersResponses];
 
+export type RemoveChannelFillerListData = {
+    body?: never;
+    path: {
+        id: string;
+        fillerListId: string;
+    };
+    query?: never;
+    url: '/api/channels/{id}/filler-lists/{fillerListId}';
+};
+
+export type RemoveChannelFillerListErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+};
+
+export type RemoveChannelFillerListError = RemoveChannelFillerListErrors[keyof RemoveChannelFillerListErrors];
+
+export type RemoveChannelFillerListResponses = {
+    /**
+     * Default Response
+     */
+    204: unknown;
+};
+
 export type GetChannelPaddingData = {
     body?: never;
     path?: never;

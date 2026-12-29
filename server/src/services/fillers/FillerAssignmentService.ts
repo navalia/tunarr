@@ -7,9 +7,9 @@ import type {
   ResetFillersResponse,
   SetChannelPaddingRequest,
 } from '@tunarr/types/api';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
-import { isEqual, sortBy } from 'lodash-es';
+import { isEqual, round, sortBy } from 'lodash-es';
 import type { IChannelDB } from '../../db/interfaces/IChannelDB.ts';
 import type { IFillerListDB } from '../../db/interfaces/IFillerListDB.ts';
 import { Channel } from '../../db/schema/Channel.ts';
@@ -27,6 +27,7 @@ import {
   fillerRoleOf,
   slotFillerListIds,
   withoutSlotFillers,
+  withoutSlotList,
   withSlotFillers,
   type SlotRoleFiller,
 } from './fillerRoles.ts';
@@ -218,6 +219,73 @@ export class FillerAssignmentService {
       }
     }
     return response;
+  }
+
+  /**
+   * Takes one filler list off one channel, from its flex filler and its slots.
+   * The list itself is kept.
+   *
+   * @throws when the schedule cannot be rebuilt; the channel is then unchanged.
+   */
+  async removeFromChannel(
+    channelId: string,
+    fillerListId: string,
+  ): Promise<void> {
+    await this.lineupLock.run(channelId, async () => {
+      // The schedule goes first: rebuilding it is the step that can fail.
+      const previous = await this.channelDB.loadChannelAndLineup(channelId);
+      const schedule = previous?.lineup.schedule;
+      if (
+        previous &&
+        schedule &&
+        slotFillerListIds(schedule).has(fillerListId)
+      ) {
+        await this.saveSchedule(
+          channelId,
+          previous,
+          withoutSlotList(schedule, fillerListId),
+        );
+      }
+      this.removeFlexFiller(channelId, fillerListId);
+    });
+  }
+
+  /** Splits the removed list's weight between the lists that stay. */
+  private removeFlexFiller(channelId: string, fillerListId: string) {
+    this.drizzle.transaction((tx) => {
+      const rows = tx
+        .select()
+        .from(ChannelFillerShow)
+        .where(eq(ChannelFillerShow.channelUuid, channelId))
+        .all();
+      const removed = rows.find((row) => row.fillerShowUuid === fillerListId);
+      if (!removed) {
+        return;
+      }
+      tx.delete(ChannelFillerShow)
+        .where(
+          and(
+            eq(ChannelFillerShow.channelUuid, channelId),
+            eq(ChannelFillerShow.fillerShowUuid, fillerListId),
+          ),
+        )
+        .run();
+      const share = round(removed.weight / (rows.length - 1), 2);
+      for (const row of rows) {
+        if (row === removed) {
+          continue;
+        }
+        tx.update(ChannelFillerShow)
+          .set({ weight: row.weight + share })
+          .where(
+            and(
+              eq(ChannelFillerShow.channelUuid, channelId),
+              eq(ChannelFillerShow.fillerShowUuid, row.fillerShowUuid),
+            ),
+          )
+          .run();
+      }
+    });
   }
 
   /** The pad of every channel's schedule, in channel order. */

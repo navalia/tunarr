@@ -4,6 +4,7 @@ import {
   fillerRoleOf,
   slotFillerListIds,
   withoutSlotFillers,
+  withoutSlotList,
   withSlotFillers,
 } from './fillerRoles.ts';
 
@@ -164,5 +165,28 @@ describe('withoutSlotFillers', () => {
       { type: 'flex', startTime: 10 },
     ]);
     expect([...slotFillerListIds(original)]).toEqual(['a', 'b']);
+  });
+});
+
+describe('withoutSlotList', () => {
+  test('takes the list off the slots and leaves the others', () => {
+    const schedule = {
+      type: 'random',
+      slots: [
+        {
+          type: 'show',
+          filler: [
+            { fillerListId: 'gone', types: ['pre'] },
+            { fillerListId: 'kept', types: ['post'] },
+          ],
+        },
+        { type: 'filler', fillerListId: 'gone', order: 'shuffle_prefer_short' },
+      ],
+    } as unknown as LineupSchedule;
+
+    expect(withoutSlotList(schedule, 'gone').slots).toEqual([
+      { type: 'show', filler: [{ fillerListId: 'kept', types: ['post'] }] },
+      { type: 'flex' },
+    ]);
   });
 });

@@ -13,7 +13,7 @@ import type { FillerList } from '@tunarr/types';
 import { RouterButtonLink } from '../base/RouterButtonLink.tsx';
 import { RouterLink } from '../base/RouterLink.tsx';
 import { MonoText } from '../ui/MonoText.tsx';
-import { FillerChannels } from './FillerChannels.tsx';
+import { FillerChannels, type FillerChannel } from './FillerChannels.tsx';
 import { fillerTitle } from './fillerKinds.ts';
 
 export type FillerListCardProps = {
@@ -23,12 +23,14 @@ export type FillerListCardProps = {
   >;
   onAssignChannels: () => void;
   onDelete: () => void;
+  onRemoveChannel?: (channel: FillerChannel) => void;
 };
 
 export const FillerListCard = ({
   filler,
   onAssignChannels,
   onDelete,
+  onRemoveChannel,
 }: FillerListCardProps) => {
   const { t } = useLingui();
   const { theme, tokens, dense } = useThemeTokens();
@@ -71,7 +73,7 @@ export const FillerListCard = ({
         <Plural value={filler.contentCount} one="program" other="programs" />
       </Typography>
 
-      <FillerChannels channels={filler.channels} />
+      <FillerChannels channels={filler.channels} onRemove={onRemoveChannel} />
 
       <Stack direction="row" gap={1} sx={{ mt: 'auto', pt: 0.5 }}>
         <RouterButtonLink

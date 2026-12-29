@@ -55,6 +55,12 @@ On the **Commercials** tab, **Channel padding** sets the pad of each channel usi
 
 **Reset**, on the **Library > Fillers** page, removes the head, pre-roll, post-roll or tail fillers, the flex filler lists, or every filler from all channels. The lists themselves are kept.
 
+### Remove a Filler List From a Channel
+
+On the **Library > Fillers** page, click the remove icon on a channel's name and
+confirm. The list is taken off the channel's flex filler and slots, and the list
+itself is kept. A schedule that changes is rebuilt, so what is planned moves.
+
 ### Assign a Filler List to Multiple Channels
 
 From the **Library > Fillers** page, click **Assign** on any filler list's card. In table view, click the **Assign to Channels** button (playlist icon) in the row actions instead. Either opens a dialog where you can:

@@ -41,7 +41,7 @@ import {
   useTunarrTable,
 } from '../ui/table/tunarrTable.ts';
 import { useStoreBackedTableSettings } from '../ui/table/useStoreBackedTableSettings.ts';
-import { FillerChannels } from './FillerChannels.tsx';
+import { FillerChannels, type FillerChannel } from './FillerChannels.tsx';
 import { FillerKindTabs } from './FillerKindTabs.tsx';
 import { FillerListCard } from './FillerListCard.tsx';
 import {
@@ -64,6 +64,9 @@ export type FillerListsViewProps = {
 
   // Called after the user confirms.
   onDeleteFiller: (filler: FillerList) => void;
+
+  // Called after the user confirms.
+  onRemoveChannel: (filler: FillerList, channel: FillerChannel) => void;
   layout?: CollectionLayout;
 };
 
@@ -74,6 +77,7 @@ export const FillerListsView = ({
   onOpenFiller,
   onAssignChannels,
   onDeleteFiller,
+  onRemoveChannel,
   onReset,
   commercialsSettings,
   layout,
@@ -81,6 +85,10 @@ export const FillerListsView = ({
   const { t } = useLingui();
   const tableState = useStoreBackedTableSettings('FillerLists');
   const [pendingDelete, setPendingDelete] = useState<FillerList | null>(null);
+  const [pendingRemoval, setPendingRemoval] = useState<{
+    filler: FillerList;
+    channel: FillerChannel;
+  } | null>(null);
   const [chosenKind, setChosenKind] = useState<FillerKind | null>(null);
   const [search, setSearch] = useState('');
   const tabsId = useId();
@@ -115,7 +123,12 @@ export const FillerListsView = ({
           id: 'channels',
           header: t`Channels`,
           cell: ({ row }) => (
-            <FillerChannels channels={row.original.channels} />
+            <FillerChannels
+              channels={row.original.channels}
+              onRemove={(channel) =>
+                setPendingRemoval({ filler: row.original, channel })
+              }
+            />
           ),
         }),
         actionsColumn<FillerList>({
@@ -300,6 +313,9 @@ export const FillerListsView = ({
             filler={filler}
             onAssignChannels={() => onAssignChannels(filler)}
             onDelete={() => setPendingDelete(filler)}
+            onRemoveChannel={(channel) =>
+              setPendingRemoval({ filler, channel })
+            }
           />
         )}
         table={
@@ -313,6 +329,44 @@ export const FillerListsView = ({
           />
         }
       />
+      <Dialog
+        open={!!pendingRemoval}
+        onClose={() => setPendingRemoval(null)}
+        aria-labelledby="remove-filler-channel-title"
+        aria-describedby="remove-filler-channel-description"
+      >
+        <DialogTitle id="remove-filler-channel-title">
+          <Trans>
+            Remove "{pendingRemoval?.filler.name}" from{' '}
+            {pendingRemoval?.channel.name}?
+          </Trans>
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText id="remove-filler-channel-description">
+            <Trans>
+              The list is kept. If the channel's slots play it, the schedule is
+              rebuilt, so what is planned moves.
+            </Trans>
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPendingRemoval(null)} autoFocus>
+            <Trans>Cancel</Trans>
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => {
+              if (pendingRemoval) {
+                onRemoveChannel(pendingRemoval.filler, pendingRemoval.channel);
+              }
+              setPendingRemoval(null);
+            }}
+          >
+            <Trans>Remove</Trans>
+          </Button>
+        </DialogActions>
+      </Dialog>
       <Dialog
         open={!!pendingDelete}
         onClose={() => setPendingDelete(null)}

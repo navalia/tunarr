@@ -34,6 +34,7 @@ const renderView = (layout: CollectionLayout, items = fillers) => {
       onAssignChannels={onAssignChannels}
       onReset={() => {}}
       onDeleteFiller={onDeleteFiller}
+      onRemoveChannel={() => {}}
     />,
   );
   return { ...result, onOpenFiller, onAssignChannels, onDeleteFiller };
@@ -249,6 +250,7 @@ describe('FillerListsView cards', () => {
         onAssignChannels={onAssignChannels}
         onReset={() => {}}
         onDeleteFiller={onDeleteFiller}
+        onRemoveChannel={() => {}}
       />,
     );
     expect(screen.getAllByRole('article')).toHaveLength(1);
@@ -279,6 +281,7 @@ describe('FillerListsView cards', () => {
         onAssignChannels={onAssignChannels}
         onReset={() => {}}
         onDeleteFiller={onDeleteFiller}
+        onRemoveChannel={() => {}}
       />,
     );
     expect(screen.queryAllByRole('article')).toHaveLength(0);
@@ -300,6 +303,7 @@ describe('FillerListsView cards', () => {
         onAssignChannels={onAssignChannels}
         onReset={() => {}}
         onDeleteFiller={onDeleteFiller}
+        onRemoveChannel={() => {}}
       />,
     );
     expect(screen.queryAllByRole('article')).toHaveLength(0);

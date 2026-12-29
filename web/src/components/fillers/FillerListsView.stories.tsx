@@ -34,6 +34,7 @@ const meta = {
     onAssignChannels: fn(),
     onReset: fn(),
     onDeleteFiller: fn(),
+    onRemoveChannel: () => {},
   },
 } satisfies Meta<typeof FillerListsView>;
 

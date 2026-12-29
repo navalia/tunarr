@@ -137,6 +137,37 @@ export function slotFillerListIds(schedule: LineupSchedule): Set<string> {
   return ids;
 }
 
+/** What is left of a filler-only slot without its list: its timing, as flex. */
+function turnIntoFlex(slot: object) {
+  for (const field of FillerSlotFields) {
+    Reflect.deleteProperty(slot, field);
+  }
+  Object.assign(slot, { type: 'flex' });
+}
+
+/**
+ * Takes one list off every slot, as filler and as programming. A slot that
+ * played only that list becomes flex.
+ */
+export function withoutSlotList(
+  schedule: LineupSchedule,
+  fillerListId: string,
+): LineupSchedule {
+  const next = structuredClone(schedule);
+  for (const slot of next.slots) {
+    if (slot.type === 'filler') {
+      if (slot.fillerListId === fillerListId) {
+        turnIntoFlex(slot);
+      }
+    } else if (slotHasFiller(slot) && slot.filler) {
+      slot.filler = slot.filler.filter(
+        (entry) => entry.fillerListId !== fillerListId,
+      );
+    }
+  }
+  return next;
+}
+
 /**
  * Takes fillers off the slots: those of one position, or with `all` every
  * filler and mid-roll break, turning filler-only slots into flex.
@@ -149,11 +180,7 @@ export function withoutSlotFillers(
   for (const slot of next.slots) {
     if (slot.type === 'filler') {
       if (scope === 'all') {
-        // What is left is the timing of the slot, which is what flex holds.
-        for (const field of FillerSlotFields) {
-          Reflect.deleteProperty(slot, field);
-        }
-        Object.assign(slot, { type: 'flex' });
+        turnIntoFlex(slot);
       }
     } else if (slotHasFiller(slot)) {
       if (scope === 'all') {
