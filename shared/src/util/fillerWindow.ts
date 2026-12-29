@@ -45,10 +45,14 @@ export function fillerWindowStatus(
   return from !== undefined && timeMs < from ? 'upcoming' : 'active';
 }
 
+// Fillarr's mark for a window it moves a year on once over
+const YearlyTag = /\[yearly\]/gi;
+
 /** A title without its window tags, for display. */
 export function stripFillerWindowTags(title: string) {
   return title
     .replace(WindowTag, '')
+    .replace(YearlyTag, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }

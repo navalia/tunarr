@@ -12,6 +12,12 @@ describe('fillerWindowStatus', () => {
 });
 
 describe('stripFillerWindowTags', () => {
+  test('removes the yearly mark too', () => {
+    expect(
+      stripFillerWindowTags('Xmas [until 2027-01-07 00.00] [yearly]'),
+    ).toBe('Xmas');
+  });
+
   test('removes both tags', () => {
     expect(
       stripFillerWindowTags(
