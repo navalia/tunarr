@@ -4,6 +4,10 @@ Channels are the core of Tunarr. Each channel acts like a virtual TV station wit
 
 ![The Channels page](../../assets/channels-new.png)
 
+Use **Grid** and **List** at the top of the page to choose how channels are
+shown. The list also selects several channels for bulk actions. Until you choose,
+the theme's density decides. Phones always show the grid.
+
 Click **New Channel** to create your first channel, which will take you to the [Channel Properties](properties.md) page. To build a channel from a preset instead, use [Auto Create](auto-create.md).
 
 <div class="grid cards" markdown>

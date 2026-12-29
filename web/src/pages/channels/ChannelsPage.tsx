@@ -14,6 +14,8 @@ import { useChannelsNowPlaying } from '../../components/channels/useChannelsNowP
 import type { CollectionLayout } from '../../components/ui/patterns/CollectionView/index.ts';
 import { useChannelsSuspense } from '../../hooks/useChannels.ts';
 import { useServerEvents } from '../../hooks/useServerEvents.ts';
+import useStore from '../../store/index.ts';
+import { setChannelsLayout } from '../../store/settings/actions.ts';
 
 export default function ChannelsPage() {
   const { data: channels } = useChannelsSuspense({
@@ -27,6 +29,7 @@ export default function ChannelsPage() {
   const [fillerChannels, setFillerChannels] = useState<Channel[] | null>(null);
   const { addListener, removeListener } = useServerEvents();
   const m3uUrl = useM3ULink();
+  const layout = useStore(({ settings }) => settings.ui.channelsLayout);
   const { duplicateChannels, deleteChannels, isDuplicating } =
     useChannelBulkActions();
 
@@ -72,6 +75,8 @@ export default function ChannelsPage() {
         channels={channels}
         nowPlaying={nowPlaying}
         transcodeConfigs={transcodeConfigs ?? []}
+        layout={layout}
+        onLayoutChange={setChannelsLayout}
         onOpenChannel={openChannel}
         onOpenSessions={setSessionsChannel}
         renderMenu={renderMenu}

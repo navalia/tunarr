@@ -45,6 +45,12 @@ export const setChannelTableColumnModel = (model: Record<string, boolean>) => {
   });
 };
 
+export const setChannelsLayout = (layout: 'cards' | 'table') => {
+  useStore.setState(({ settings }) => {
+    settings.ui.channelsLayout = layout;
+  });
+};
+
 export const setChannelPaginationState = (p: PaginationState) =>
   useStore.setState(({ settings }) => {
     settings.ui.channelTablePagination = p;

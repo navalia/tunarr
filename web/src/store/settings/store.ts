@@ -40,6 +40,8 @@ export const SettingsStateInternalSchema = z.object({
   ui: z.object({
     channelTablePagination: PaginationStateSchema,
     channelTableColumnModel: z.record(z.string(), z.boolean()),
+    // Unset follows the theme's density.
+    channelsLayout: z.enum(['cards', 'table']).optional(),
     i18n: z.object({
       locale: z.enum(SupportedLocales),
       timeFormat: z.enum(['12h', '24h', 'auto']).default('auto'),

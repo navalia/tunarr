@@ -21,6 +21,7 @@ const renderView = async (
   channels = storyChannels,
   onAssignFillers: (channels: Channel[]) => void = () => {},
   duplicating = false,
+  onLayoutChange?: (layout: CollectionLayout) => void,
 ) => {
   const rootRoute = createRootRoute({
     component: () => (
@@ -32,6 +33,7 @@ const renderView = async (
         onOpenSessions={() => {}}
         renderMenu={() => null}
         layout={layout}
+        onLayoutChange={onLayoutChange}
         m3uUrl="http://tunarr.test/api/channels.m3u"
         onDuplicateChannels={() => {}}
         duplicating={duplicating}
@@ -77,6 +79,15 @@ describe('ChannelsView', () => {
 
     expect(screen.getAllByRole('article')).toHaveLength(10);
     expect(screen.getByText('1–10 of 12')).toBeInTheDocument();
+  });
+
+  test('the layout choice switches between grid and list', async () => {
+    const onLayoutChange = vi.fn();
+    await renderView('cards', storyChannels, () => {}, false, onLayoutChange);
+
+    await userEvent.click(screen.getByRole('button', { name: 'List' }));
+
+    expect(onLayoutChange).toHaveBeenCalledWith('table');
   });
 
   test('the header counts channels and streaming channels', async () => {

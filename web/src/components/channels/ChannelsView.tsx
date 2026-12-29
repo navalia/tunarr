@@ -8,8 +8,10 @@ import {
   Delete,
   Download,
   Edit,
+  GridView,
   PlaylistAdd,
   SettingsRemote,
+  ViewList,
 } from '@mui/icons-material';
 import {
   Box,
@@ -19,6 +21,7 @@ import {
   Stack,
   Tooltip,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import type { RowSelectionState } from '@tanstack/react-table';
 import type { Channel } from '@tunarr/types';
@@ -36,6 +39,7 @@ import { Segmented } from '../ui/Segmented.tsx';
 import {
   CollectionView,
   SelectionBar,
+  collectionLayout,
   type CollectionLayout,
 } from '../ui/patterns/CollectionView/index.ts';
 import { DataTable } from '../ui/table/DataTable.tsx';
@@ -80,7 +84,10 @@ export type ChannelsViewProps = {
 
   // Called after the user confirms.
   onDeleteChannels: (channels: Channel[]) => void;
+  // Unset follows the theme's density.
   layout?: CollectionLayout;
+  // Offers the choice between grid and list, except on phones.
+  onLayoutChange?: (layout: CollectionLayout) => void;
 };
 
 const columnHelper = createAppColumnHelper<Channel>();
@@ -101,9 +108,15 @@ export const ChannelsView = ({
   onAssignFillers,
   onDeleteChannels,
   layout,
+  onLayoutChange,
 }: ChannelsViewProps) => {
   const { t } = useLingui();
-  const { tokens } = useThemeTokens();
+  const { theme, tokens, dense } = useThemeTokens();
+  const phone = useMediaQuery(theme.breakpoints.down('sm'));
+  // A wide table cannot fit a phone, whatever was chosen elsewhere.
+  const shownLayout = phone
+    ? collectionLayout(dense, phone)
+    : (layout ?? collectionLayout(dense, phone));
   const tableState = useStoreBackedTableSettings('Channels');
   const [statusFilter, setStatusFilter] = useState<ChannelStatusFilter>('all');
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -398,6 +411,17 @@ export const ChannelsView = ({
                 { value: 'stealth', label: t`Stealth` },
               ]}
             />
+            {onLayoutChange && !phone && (
+              <Segmented
+                aria-label={t`Layout`}
+                value={shownLayout}
+                onChange={onLayoutChange}
+                options={[
+                  { value: 'cards', label: t`Grid`, icon: <GridView /> },
+                  { value: 'table', label: t`List`, icon: <ViewList /> },
+                ]}
+              />
+            )}
             <Button
               variant="outlined"
               startIcon={<Download />}
@@ -425,7 +449,7 @@ export const ChannelsView = ({
       />
       <CollectionView
         aria-label={t`Channels`}
-        layout={layout}
+        layout={shownLayout}
         items={visibleChannels}
         getItemKey={(channel) => channel.id}
         empty={empty}
