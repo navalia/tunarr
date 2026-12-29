@@ -29,6 +29,8 @@ import {
   useSelectedMedia,
 } from '../../store/programmingSelector/selectors.ts';
 import { ProgramTypeIcon } from '../base/ProgramTypeIcon.tsx';
+import { splitFillerTitle } from '../fillers/fillerTitle.ts';
+import { FillerWindowChip } from '../fillers/FillerWindowChip.tsx';
 import ProgramDetailsDialog from '../programs/ProgramDetailsDialog.tsx';
 import { ProgramSubtitle } from './extractSubtitle.tsx';
 
@@ -52,6 +54,10 @@ export const ProgramListItem = ({
   const selectedMedia = useSelectedMedia();
   const selectedMediaIds = map(selectedMedia, typedProperty('id'));
   const [dialogOpen, setDialogOpen] = useToggle();
+  const { title, window: fillerWindow } = splitFillerTitle(
+    item.title,
+    isStructuralItemType(item) ? undefined : item.externalId,
+  );
   const handleClick = () => {
     if (!isTerminalItemType(item)) {
       onPushParent(item);
@@ -116,8 +122,13 @@ export const ProgramListItem = ({
             <ProgramTypeIcon programType={item.type} />
           </ListItemIcon>
           <ListItemText
-            primary={item.title}
-            secondary={ProgramSubtitle(item)}
+            primary={title}
+            secondary={
+              <>
+                {ProgramSubtitle(item)}{' '}
+                {fillerWindow && <FillerWindowChip {...fillerWindow} />}
+              </>
+            }
           />
           {!disableSelection && (
             <Button

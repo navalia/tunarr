@@ -232,3 +232,4 @@ export function is2Tuple<T>(
 export function isNumber2Tuple(value: unknown): value is [number, number] {
   return is2Tuple(value, isNumber);
 }
+export * from './fillerWindow.js';

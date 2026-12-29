@@ -53,6 +53,8 @@ import {
 import AddFlexModal from '../programming_controls/AddFlexModal.tsx';
 import AddRedirectModal from '../programming_controls/AddRedirectModal.tsx';
 import ProgramDetailsDialog from '../programs/ProgramDetailsDialog.tsx';
+import { splitFillerTitle } from '../fillers/fillerTitle.ts';
+import { FillerWindowChip } from '../fillers/FillerWindowChip.tsx';
 import { ChannelLineupListItem } from './ChannelLineupListItem.tsx';
 import { MidRollGroupRow } from './MidRollGroupRow.tsx';
 
@@ -180,6 +182,11 @@ const ProgramListItem = ({
     onInfoClicked(program);
   };
 
+  const { title, window: fillerWindow } = splitFillerTitle(
+    titleFormatter(program),
+    program.type === 'content' ? program.program?.externalId : undefined,
+  );
+
   const titleParts = [
     <Box
       component="span"
@@ -191,9 +198,12 @@ const ProgramListItem = ({
         marginRight: 'auto',
       }}
     >
-      {titleFormatter(program)}
+      {title}
     </Box>,
   ];
+  if (fillerWindow) {
+    titleParts.push(<FillerWindowChip {...fillerWindow} />);
+  }
   const startTimeDate = !isUndefined(program.startTimeOffset)
     ? dayjs(channel.startTime + program.startTimeOffset)
     : undefined;

@@ -19,7 +19,7 @@ import {
 } from '@mui/material';
 import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import { type MediaSourceSettings } from '@tunarr/types';
+import { isTerminalItemType, type MediaSourceSettings } from '@tunarr/types';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { first, groupBy, mapValues } from 'lodash-es';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -31,6 +31,8 @@ import { useCustomShows } from '../../hooks/useCustomShows.ts';
 import useStore from '../../store/index.ts';
 import { type KnownMedia } from '../../store/programmingSelector/KnownMedia.ts';
 import { removeSelectedMedia } from '../../store/programmingSelector/actions.ts';
+import { splitFillerTitle } from '../fillers/fillerTitle.ts';
+import { FillerWindowChip } from '../fillers/FillerWindowChip.tsx';
 import { NetworkIcon } from '../util/NetworkIcon.tsx';
 
 type Props = {
@@ -94,6 +96,11 @@ const ImportedProgramListItem = ({
       break;
   }
 
+  const { title, window: fillerWindow } = splitFillerTitle(
+    media?.title ?? '',
+    media && isTerminalItemType(media) ? media.externalId : undefined,
+  );
+
   return (
     <ListItem
       {...listChildProps}
@@ -112,7 +119,15 @@ const ImportedProgramListItem = ({
           sx={{ pr: 1 }}
         />
       </Tooltip>
-      <ListItemText primary={media?.title ?? ''} secondary={secondary} />
+      <ListItemText
+        primary={title}
+        secondary={
+          <>
+            {secondary}{' '}
+            {fillerWindow && <FillerWindowChip {...fillerWindow} wrap />}
+          </>
+        }
+      />
       <ListItemIcon sx={{ minWidth: 40 }}>
         <IconButton onClick={() => removeSelectedMedia([selected])}>
           <RemoveIcon />

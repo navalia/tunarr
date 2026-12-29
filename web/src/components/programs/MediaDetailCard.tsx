@@ -21,6 +21,8 @@ import { capitalize } from 'lodash-es';
 import { useMemo, useState } from 'react';
 import { useGetArtworkUrl } from '../../hooks/useThumbnailUrl.ts';
 import type { Nullable } from '../../types/util.ts';
+import { splitFillerTitle } from '../fillers/fillerTitle.ts';
+import { FillerWindowChip } from '../fillers/FillerWindowChip.tsx';
 import ProgramInfoBar from './ProgramInfoBar';
 import { ProgramOperationsMenu } from './ProgramOperationsMenu.tsx';
 
@@ -98,6 +100,8 @@ export default function MediaDetailCard({ program }: Props) {
         break;
     }
 
+    const filler = splitFillerTitle(title ?? '', program.externalId);
+
     return isChildItem(program.type) && type && uuid ? (
       <>
         <Link
@@ -126,9 +130,12 @@ export default function MediaDetailCard({ program }: Props) {
         )}
       </>
     ) : (
-      <Typography variant="h3" component="h1" color="text.primary">
-        {title}
-      </Typography>
+      <>
+        <Typography variant="h3" component="h1" color="text.primary">
+          {filler.title}
+        </Typography>
+        {filler.window && <FillerWindowChip {...filler.window} wrap />}
+      </>
     );
   }, [program]);
 

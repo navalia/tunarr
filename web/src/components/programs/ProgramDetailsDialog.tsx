@@ -36,6 +36,8 @@ import { ProgramStreamDetails } from '../ProgramStreamDetails.tsx';
 import { RawProgramDetails } from '../RawProgramDetails.tsx';
 import { TabPanel } from '../TabPanel.tsx';
 import { ProgramOperationsMenu } from './ProgramOperationsMenu.tsx';
+import { splitFillerTitle } from '../fillers/fillerTitle.ts';
+import { FillerWindowChip } from '../fillers/FillerWindowChip.tsx';
 
 const Panels = ['metadata', 'stream_details', 'program_details'] as const;
 type Panels = TupleToUnion<typeof Panels>;
@@ -101,6 +103,8 @@ function ProgramDetailsDialogContent({
     }
   }, [programData]);
 
+  const filler = splitFillerTitle(title ?? '', programData?.externalId);
+
   return (
     <>
       {isLoading ? (
@@ -124,8 +128,9 @@ function ProgramDetailsDialogContent({
               whiteSpace: 'nowrap',
             }}
           >
-            {title}
+            {filler.title}
           </Box>
+          {filler.window && <FillerWindowChip {...filler.window} />}
 
           <IconButton
             onClick={(e) => setMoreMenuAnchorEl(e.currentTarget)}

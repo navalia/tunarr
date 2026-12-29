@@ -1,3 +1,4 @@
+import { FillerWindowChip } from '@/components/fillers/FillerWindowChip.tsx';
 import { Segmented } from '@/components/ui/Segmented.tsx';
 import { DataTable } from '@/components/ui/table/DataTable.tsx';
 import {
@@ -8,6 +9,7 @@ import { getChannelFillerSimulationOptions } from '@/generated/@tanstack/react-q
 import { useChannelsSuspense } from '@/hooks/useChannels.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Pause, PlayArrow, Replay } from '@mui/icons-material';
+import { stripFillerWindowTags } from '@tunarr/shared/util';
 import {
   Alert,
   Box,
@@ -213,8 +215,6 @@ const SimulationTable = ({ entries, onAirStartMs }: SimulationTableProps) => {
       offline: t`Offline`,
       error: t`Error`,
     };
-    const moment = (ms: number) => dayjs(ms).format('D MMM HH:mm');
-
     return columnHelper.columns([
       columnHelper.accessor('startMs', {
         header: t`Time`,
@@ -229,13 +229,16 @@ const SimulationTable = ({ entries, onAirStartMs }: SimulationTableProps) => {
         header: t`Title`,
         cell: ({ row: { original: entry } }) => (
           <>
-            {entry.title ?? '—'}
+            {entry.title ? stripFillerWindowTags(entry.title) : '—'}
             {entry.fillerListName && (
               <Box sx={{ typography: 'caption' }}>{entry.fillerListName}</Box>
             )}
             {entry.expiredTitle && (
               <Box sx={{ typography: 'caption', color: 'warning.main' }}>
-                <Trans>Outside its window: {entry.expiredTitle}</Trans>
+                <Trans>
+                  Outside its window:{' '}
+                  {stripFillerWindowTags(entry.expiredTitle)}
+                </Trans>
               </Box>
             )}
           </>
@@ -243,20 +246,14 @@ const SimulationTable = ({ entries, onAirStartMs }: SimulationTableProps) => {
       }),
       columnHelper.accessor('validUntil', {
         header: t`Valid`,
-        cell: ({ row: { original: entry } }) => (
-          <>
-            {entry.validFrom !== undefined && (
-              <Box>
-                <Trans>from {moment(entry.validFrom)}</Trans>
-              </Box>
-            )}
-            {entry.validUntil !== undefined && (
-              <Box>
-                <Trans>until {moment(entry.validUntil)}</Trans>
-              </Box>
-            )}
-          </>
-        ),
+        cell: ({ row: { original: entry } }) =>
+          (entry.validFrom !== undefined || entry.validUntil !== undefined) && (
+            <FillerWindowChip
+              from={entry.validFrom}
+              until={entry.validUntil}
+              atMs={entry.startMs}
+            />
+          ),
       }),
       columnHelper.accessor('kind', {
         header: t`Why`,

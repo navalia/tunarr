@@ -3,6 +3,8 @@ import type { ProgramOrFolder } from '@tunarr/types';
 import { isTerminalItemType } from '@tunarr/types';
 import { forwardRef, useCallback, useMemo, type ForwardedRef } from 'react';
 import { useGetArtworkUrl } from '../../hooks/useThumbnailUrl.ts';
+import { splitFillerTitle } from '../fillers/fillerTitle.ts';
+import { FillerWindowChip } from '../fillers/FillerWindowChip.tsx';
 import { useCurrentMediaSource } from '../../store/programmingSelector/selectors.ts';
 import type { GridItemMetadata } from '../channel_config/MediaGridItem.tsx';
 import { MediaGridItem } from '../channel_config/MediaGridItem.tsx';
@@ -45,50 +47,60 @@ const ProgramGridItemInner = <T extends ProgramOrFolder>(
 
   const thumbnailUrlFunc = useGetArtworkUrl();
 
-  const metadata = useMemo(
-    () =>
-      ({
-        itemId: item.uuid,
-        itemType: item.type,
-        childCount: null,
-        mayHaveChildren: !isTerminalItemType(item),
-        title: item.title,
-        subtitle: ProgramSubtitle(item),
-        thumbnailUrl: thumbnailUrlFunc(item),
-        selectedMedia:
-          props.item.sourceType === 'remote_stream'
-            ? undefined
-            : props.item.sourceType === 'local'
-              ? {
-                  type: props.item.sourceType,
-                  id: item.uuid,
-                  mediaSource: currentServer!,
-                }
-              : {
-                  type: props.item.sourceType,
-                  id: item.uuid,
-                  mediaSource: currentServer!,
-                  libraryId: item.libraryId,
-                },
-        aspectRatio: isMusicItem(item)
-          ? 'square'
-          : isEpisode(item) ||
-              item.type === 'other_video' ||
-              item.type === 'music_video'
-            ? 'landscape'
-            : 'portrait',
-        isPlaylist: item.type === 'playlist',
-        isFolder: item.type === 'folder',
-      }) satisfies GridItemMetadata,
-    [
-      currentServer,
-      isEpisode,
-      isMusicItem,
-      item,
-      props.item.sourceType,
-      thumbnailUrlFunc,
-    ],
-  );
+  const metadata = useMemo(() => {
+    const { title, window: fillerWindow } = splitFillerTitle(
+      item.title,
+      isTerminalItemType(item) ? item.externalId : undefined,
+    );
+    return {
+      itemId: item.uuid,
+      itemType: item.type,
+      childCount: null,
+      mayHaveChildren: !isTerminalItemType(item),
+      title,
+      subtitle: fillerWindow ? (
+        <>
+          {ProgramSubtitle(item)}
+          <br />
+          <FillerWindowChip {...fillerWindow} wrap />
+        </>
+      ) : (
+        ProgramSubtitle(item)
+      ),
+      thumbnailUrl: thumbnailUrlFunc(item),
+      selectedMedia:
+        props.item.sourceType === 'remote_stream'
+          ? undefined
+          : props.item.sourceType === 'local'
+            ? {
+                type: props.item.sourceType,
+                id: item.uuid,
+                mediaSource: currentServer!,
+              }
+            : {
+                type: props.item.sourceType,
+                id: item.uuid,
+                mediaSource: currentServer!,
+                libraryId: item.libraryId,
+              },
+      aspectRatio: isMusicItem(item)
+        ? 'square'
+        : isEpisode(item) ||
+            item.type === 'other_video' ||
+            item.type === 'music_video'
+          ? 'landscape'
+          : 'portrait',
+      isPlaylist: item.type === 'playlist',
+      isFolder: item.type === 'folder',
+    } satisfies GridItemMetadata;
+  }, [
+    currentServer,
+    isEpisode,
+    isMusicItem,
+    item,
+    props.item.sourceType,
+    thumbnailUrlFunc,
+  ]);
 
   return (
     <MediaGridItem
