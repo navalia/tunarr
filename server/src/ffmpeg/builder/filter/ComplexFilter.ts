@@ -171,6 +171,17 @@ export class ComplexFilter implements FilterOptionPipelineStep {
       });
     });
 
+    // Text goes on top of everything else.
+    let textOverlayFilterComplex = '';
+    if (this.filterChain.textOverlayFilterSteps.length > 0) {
+      textOverlayFilterComplex += `${formatLabel(videoLabel)}`;
+      textOverlayFilterComplex += collectAndJoinSteps(
+        this.filterChain.textOverlayFilterSteps,
+      );
+      videoLabel = '[vtext]';
+      textOverlayFilterComplex += videoLabel;
+    }
+
     let pixelFormatFilterComplex = '';
     if (this.filterChain.pixelFormatFilterSteps.length > 0) {
       pixelFormatFilterComplex += `${formatLabel(videoLabel)}`;
@@ -188,6 +199,7 @@ export class ComplexFilter implements FilterOptionPipelineStep {
       watermarkFilterComplex,
       subtitleOverlayFilterComplex,
       watermarkOverlayFilterComplex,
+      textOverlayFilterComplex,
       pixelFormatFilterComplex,
     ];
     const filterComplex = filter(allFilters, isNonEmptyString).join(';');

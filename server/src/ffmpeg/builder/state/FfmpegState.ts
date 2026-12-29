@@ -69,6 +69,8 @@ export class FfmpegState {
   threadCount: Nullable<number> = null;
   start: Nullable<Duration> = null;
   duration: Nullable<Duration> = null;
+  // Script burned over the video, timed in program time.
+  textOverlayPath: Nullable<string> = null;
   logLevel: FfmpegLogLevel = 'error';
   // metadata
   /**

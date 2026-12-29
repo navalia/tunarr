@@ -470,6 +470,13 @@
       "when": 1798495371805,
       "tag": "0066_clumsy_eternity",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1798536295509,
+      "tag": "0067_add-channel-music-overlay",
+      "breakpoints": true
     }
   ]
 }

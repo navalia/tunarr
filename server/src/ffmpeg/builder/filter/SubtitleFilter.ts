@@ -3,6 +3,7 @@ import type { SubtitlesInputSource } from '../input/SubtitlesInputSource.ts';
 import type { FrameState } from '../state/FrameState.ts';
 import { FrameDataLocation } from '../types.ts';
 import { FilterOption } from './FilterOption.ts';
+import { escapeFilterPath } from './filterPath.ts';
 
 export class SubtitleFilter extends FilterOption {
   constructor(private subtitleInputSource: SubtitlesInputSource) {
@@ -15,24 +16,7 @@ export class SubtitleFilter extends FilterOption {
       return '';
     }
 
-    // FFmpeg parses the subtitle option, then parses the containing filtergraph.
-    // Escape both layers in order. The filtergraph is passed directly to ffmpeg,
-    // so there is no shell-escaping layer.
-    let path = this.subtitleInputSource.path
-      .replaceAll('\\', '\\\\')
-      .replaceAll("'", "\\'")
-      .replaceAll(':', '\\:')
-      .replaceAll('=', '\\=');
-
-    path = path
-      .replaceAll('\\', '\\\\')
-      .replaceAll("'", "\\'")
-      .replaceAll('[', '\\[')
-      .replaceAll(']', '\\]')
-      .replaceAll(',', '\\,')
-      .replaceAll(';', '\\;');
-
-    return `subtitles=${path}`;
+    return `subtitles=${escapeFilterPath(this.subtitleInputSource.path)}`;
   }
 
   nextState(currentState: FrameState): FrameState {

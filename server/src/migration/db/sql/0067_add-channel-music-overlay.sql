@@ -1,0 +1,1 @@
+ALTER TABLE `channel` ADD `music_overlay` text;

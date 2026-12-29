@@ -3325,6 +3325,17 @@ export type GetChannelsResponses = {
                 leadingEdge?: boolean;
             }>;
         };
+        musicOverlay?: {
+            enabled: boolean;
+            position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+            horizontalMargin: number;
+            verticalMargin: number;
+            startDelaySeconds: number;
+            timing: 'duration' | 'until_end';
+            durationSeconds: number;
+            endOffsetSeconds: number;
+            repeatBeforeEnd: boolean;
+        };
         onDemand: {
             enabled: boolean;
         };
@@ -3398,6 +3409,17 @@ export type CreateChannelV2Data = {
                     periodMins: number;
                     leadingEdge?: boolean;
                 }>;
+            };
+            musicOverlay?: {
+                enabled: boolean;
+                position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+                horizontalMargin: number;
+                verticalMargin: number;
+                startDelaySeconds: number;
+                timing?: 'duration' | 'until_end';
+                durationSeconds: number;
+                endOffsetSeconds?: number;
+                repeatBeforeEnd: boolean;
             };
             onDemand?: {
                 enabled: boolean;
@@ -3491,6 +3513,17 @@ export type CreateChannelV2Responses = {
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
+        };
+        musicOverlay?: {
+            enabled: boolean;
+            position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+            horizontalMargin: number;
+            verticalMargin: number;
+            startDelaySeconds: number;
+            timing: 'duration' | 'until_end';
+            durationSeconds: number;
+            endOffsetSeconds: number;
+            repeatBeforeEnd: boolean;
         };
         onDemand: {
             enabled: boolean;
@@ -3618,6 +3651,17 @@ export type GetChannelsByNumberV2Responses = {
                 leadingEdge?: boolean;
             }>;
         };
+        musicOverlay?: {
+            enabled: boolean;
+            position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+            horizontalMargin: number;
+            verticalMargin: number;
+            startDelaySeconds: number;
+            timing: 'duration' | 'until_end';
+            durationSeconds: number;
+            endOffsetSeconds: number;
+            repeatBeforeEnd: boolean;
+        };
         onDemand: {
             enabled: boolean;
         };
@@ -3689,6 +3733,17 @@ export type PutApiChannelsByIdData = {
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
+        };
+        musicOverlay?: {
+            enabled: boolean;
+            position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+            horizontalMargin: number;
+            verticalMargin: number;
+            startDelaySeconds: number;
+            timing?: 'duration' | 'until_end';
+            durationSeconds: number;
+            endOffsetSeconds?: number;
+            repeatBeforeEnd: boolean;
         };
         onDemand?: {
             enabled: boolean;
@@ -3784,6 +3839,17 @@ export type PutApiChannelsByIdResponses = {
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
+        };
+        musicOverlay?: {
+            enabled: boolean;
+            position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+            horizontalMargin: number;
+            verticalMargin: number;
+            startDelaySeconds: number;
+            timing: 'duration' | 'until_end';
+            durationSeconds: number;
+            endOffsetSeconds: number;
+            repeatBeforeEnd: boolean;
         };
         onDemand: {
             enabled: boolean;
@@ -5869,6 +5935,17 @@ export type GetApiChannelsByIdScheduleResponses = {
                             leadingEdge?: boolean;
                         }>;
                     };
+                    musicOverlay?: {
+                        enabled: boolean;
+                        position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+                        horizontalMargin: number;
+                        verticalMargin: number;
+                        startDelaySeconds: number;
+                        timing: 'duration' | 'until_end';
+                        durationSeconds: number;
+                        endOffsetSeconds: number;
+                        repeatBeforeEnd: boolean;
+                    };
                     onDemand: {
                         enabled: boolean;
                     };
@@ -6208,6 +6285,17 @@ export type GetApiChannelsByIdScheduleResponses = {
                             periodMins: number;
                             leadingEdge?: boolean;
                         }>;
+                    };
+                    musicOverlay?: {
+                        enabled: boolean;
+                        position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+                        horizontalMargin: number;
+                        verticalMargin: number;
+                        startDelaySeconds: number;
+                        timing: 'duration' | 'until_end';
+                        durationSeconds: number;
+                        endOffsetSeconds: number;
+                        repeatBeforeEnd: boolean;
                     };
                     onDemand: {
                         enabled: boolean;
@@ -14341,6 +14429,17 @@ export type PostApiTroubleshootResponses = {
                     leadingEdge?: boolean;
                 }>;
             };
+            musicOverlay?: {
+                enabled: boolean;
+                position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+                horizontalMargin: number;
+                verticalMargin: number;
+                startDelaySeconds: number;
+                timing: 'duration' | 'until_end';
+                durationSeconds: number;
+                endOffsetSeconds: number;
+                repeatBeforeEnd: boolean;
+            };
             onDemand: {
                 enabled: boolean;
             };
@@ -16614,6 +16713,17 @@ export type PostApiAutoChannelsCreateResponses = {
                 periodMins: number;
                 leadingEdge?: boolean;
             }>;
+        };
+        musicOverlay?: {
+            enabled: boolean;
+            position: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+            horizontalMargin: number;
+            verticalMargin: number;
+            startDelaySeconds: number;
+            timing: 'duration' | 'until_end';
+            durationSeconds: number;
+            endOffsetSeconds: number;
+            repeatBeforeEnd: boolean;
         };
         onDemand: {
             enabled: boolean;

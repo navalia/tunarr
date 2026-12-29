@@ -1,3 +1,4 @@
+import type { MusicOverlay } from '@tunarr/types';
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm';
 import { inArray, relations } from 'drizzle-orm';
 import {
@@ -47,6 +48,7 @@ export const Channel = sqliteTable(
     transcoding: text({ mode: 'json' }).$type<ChannelTranscodingSettings>(),
     transcodeConfigId: text().notNull(),
     watermark: text({ mode: 'json' }).$type<ChannelWatermark>(),
+    musicOverlay: text({ mode: 'json' }).$type<MusicOverlay>(),
     useEtvNext: integer({ mode: 'boolean' }).default(false),
     streamSelectionProfileId: text().references(
       () => StreamSelectionProfile.uuid,

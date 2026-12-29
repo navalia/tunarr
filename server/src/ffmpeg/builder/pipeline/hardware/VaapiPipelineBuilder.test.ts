@@ -542,6 +542,7 @@ describe('VaapiPipelineBuilder pad', () => {
     disableHardwareFilters?: boolean;
     desiredState?: Partial<FrameStateOpts>;
     watermarkStream?: StillImageStream;
+    textOverlayPath?: string;
   }) {
     const capabilities = new VaapiHardwareCapabilities([
       new VaapiProfileEntrypoint(
@@ -599,7 +600,10 @@ describe('VaapiPipelineBuilder pad', () => {
       null,
     );
 
-    const state = FfmpegState.create({ version: fakeVersion });
+    const state = FfmpegState.create({
+      version: fakeVersion,
+      textOverlayPath: opts.textOverlayPath,
+    });
     const videoStream = video.streams[0]!;
 
     return builder.build(
@@ -853,6 +857,42 @@ describe('VaapiPipelineBuilder pad', () => {
     expect(args).not.toContain('pad_vaapi');
     expect(args).not.toContain('pad=');
   });
+
+  test.each([
+    [
+      'with',
+      StillImageStream.create({
+        frameSize: FrameSize.withDimensions(100, 100),
+        index: 0,
+      }),
+    ],
+    ['without', undefined],
+  ])(
+    'burns the text overlay on the CPU in one round trip %s watermark',
+    (_, watermarkStream) => {
+      const args = buildWithPad({
+        videoStream: VideoStream.create({
+          index: 0,
+          codec: VideoFormats.H264,
+          profile: 'main',
+          pixelFormat: new PixelFormatYuv420P(),
+          frameSize: FrameSize.FHD,
+          displayAspectRatio: '16:9',
+          providedSampleAspectRatio: '1:1',
+          colorFormat: null,
+        }),
+        watermarkStream,
+        textOverlayPath: '/tmp/overlay.ass',
+      })
+        .getCommandArgs()
+        .join(' ');
+
+      const burn = args.indexOf('subtitles=/tmp/overlay.ass');
+      expect(args.match(/hwdownload/g)).toHaveLength(1);
+      expect(args.indexOf('hwdownload')).toBeLessThan(burn);
+      expect(args.indexOf('hwupload', burn)).toBeGreaterThan(burn);
+    },
+  );
 
   test('hardware download after pad_vaapi with watermark', () => {
     const pipeline = buildWithPad({

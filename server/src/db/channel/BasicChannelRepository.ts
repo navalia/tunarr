@@ -63,6 +63,7 @@ function updateRequestToChannel(
   return {
     number: updateReq.number,
     watermark: sanitizedWatermark ?? undefined,
+    musicOverlay: updateReq.musicOverlay,
     icon: updateReq.icon,
     guideMinimumDuration: updateReq.guideMinimumDuration,
     groupTitle: updateReq.groupTitle,
@@ -92,6 +93,7 @@ function createRequestToChannel(saveReq: SaveableChannel): NewChannelOrm {
     updatedAt: now,
     number: saveReq.number,
     watermark: saveReq.watermark ?? null,
+    musicOverlay: saveReq.musicOverlay ?? null,
     icon: saveReq.icon,
     guideMinimumDuration: saveReq.guideMinimumDuration,
     groupTitle: saveReq.groupTitle,

@@ -28,6 +28,7 @@ import { ProgramStreamDetailsFetcher } from './ProgramStreamDetailsFetcher.ts';
 import type { ProgramStreamPlugin } from './plugins/ProgramStreamPlugin.ts';
 import type { StreamRenditions } from './types.ts';
 import { WatermarkResolver } from './WatermarkResolver.ts';
+import { resolveMusicOverlay } from './musicOverlay.ts';
 
 type ProgramStreamEvents = {
   // Emitted when the stream has reached a fatal error point
@@ -136,6 +137,11 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
     }
 
     const watermark = await this.getWatermark();
+    const textOverlay = resolveMusicOverlay({
+      channel: this.context.sourceChannel,
+      transcodeConfig: this.context.transcodeConfig,
+      lineupItem,
+    });
     const ffmpeg = this.ffmpegFactory(
       this.context.transcodeConfig,
       this.context.sourceChannel,
@@ -151,6 +157,7 @@ export class ProgramStream extends events.EventEmitter<ProgramStreamEvents> {
       startTime: start,
       duration: dayjs.duration(lineupItem.streamDuration),
       watermark,
+      textOverlay,
       realtime: this.context.realtime,
       outputFormat: this.outputFormat,
       streamMode: this.context.streamMode,

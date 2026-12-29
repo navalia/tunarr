@@ -1536,6 +1536,7 @@ export class TVGuideService {
       fillerRepeatCooldown: null,
       groupTitle: null,
       watermark: null,
+      musicOverlay: null,
       transcoding: null,
       programs: [],
       streamMode: 'hls',

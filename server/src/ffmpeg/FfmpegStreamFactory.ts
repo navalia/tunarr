@@ -85,6 +85,8 @@ import { SubtitlesInputSource } from './builder/input/SubtitlesInputSource.ts';
 import type { StreamSource as PipelineStreamSource } from './builder/input/InputSource.ts';
 import { VideoInputSource } from './builder/input/VideoInputSource.ts';
 import { WatermarkInputSource } from './builder/input/WatermarkInputSource.ts';
+import { musicOverlayAss } from './musicOverlay/musicOverlayAss.ts';
+import { writeOverlayScript } from './musicOverlay/writeOverlayScript.ts';
 import type { Pipeline } from './builder/pipeline/Pipeline.ts';
 import type { PipelineBuilderFactory } from './builder/pipeline/PipelineBuilderFactory.ts';
 import { AudioState } from './builder/state/AudioState.ts';
@@ -103,6 +105,7 @@ import type {
   PlaceholderSessionOpts,
   StreamEncoding,
   StreamSessionCreateArgs,
+  TextOverlay,
   TranscodeSessionResult,
 } from './types.ts';
 import { ConcatStreamModeRemuxes } from './types.ts';
@@ -319,6 +322,29 @@ export class FfmpegStreamFactory {
     );
   }
 
+  /** A stream without labels beats no stream, so failures are only logged. */
+  private async writeTextOverlay(
+    { config, title, artist, programDurationMs }: TextOverlay,
+    frame: FrameSize,
+  ): Promise<Nullable<string>> {
+    const script = musicOverlayAss(
+      config,
+      { title, artist },
+      frame,
+      programDurationMs,
+    );
+    if (!script) {
+      return null;
+    }
+
+    try {
+      return await writeOverlayScript(script);
+    } catch (e) {
+      this.logger.error(e, 'Unable to write the text overlay for "%s"', title);
+      return null;
+    }
+  }
+
   async createStreamSession({
     // TODO Fix these dumb params
     stream: { source: streamSource, details: streamDetails },
@@ -329,6 +355,7 @@ export class FfmpegStreamFactory {
       duration,
       realtime,
       watermark,
+      textOverlay,
       streamMode,
       encoding,
       isFirstTranscode,
@@ -437,11 +464,17 @@ export class FfmpegStreamFactory {
             this.transcodeConfig.disableHardwareFilters ?? false,
         };
 
+    const textOverlayPath =
+      textOverlay && !isPassthrough
+        ? await this.writeTextOverlay(textOverlay, paddedSize)
+        : null;
+
     const pipeline = builder.build(
       FfmpegState.create({
         version: await this.ffmpegInfo.getVersion(),
         start: startTime,
         duration,
+        textOverlayPath,
         ptsOffset,
         isFirstTranscode,
         subtitleSegmentStartNumber,

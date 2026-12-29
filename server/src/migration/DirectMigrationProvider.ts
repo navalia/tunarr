@@ -298,6 +298,9 @@ export class DirectMigrationProvider implements MigrationProvider {
           ...makeMigrationFromSqlFile('./sql/0066_clumsy_eternity.sql'),
           noTransaction: true,
         },
+        migration1798536295: makeMigrationFromSqlFile(
+          './sql/0067_add-channel-music-overlay.sql',
+        ),
       } satisfies Record<string, TunarrDatabaseMigration>,
       wrapWithTransaction,
     );

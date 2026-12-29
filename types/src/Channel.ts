@@ -7,6 +7,7 @@ import type {
   CopyChannelSaveRequestSchema,
   CreateChannelRequestSchema,
   FillerCollectionSchema,
+  MusicOverlaySchema,
   NewChannelSaveRequestSchema,
   SaveableChannelSchema,
   UpdateChannelRequestSchema,
@@ -19,6 +20,8 @@ import {
 import type { ChannelIconSchema } from './schemas/index.js';
 
 export type Watermark = z.infer<typeof WatermarkSchema>;
+
+export type MusicOverlay = z.infer<typeof MusicOverlaySchema>;
 
 export type FillerCollection = z.infer<typeof FillerCollectionSchema>;
 

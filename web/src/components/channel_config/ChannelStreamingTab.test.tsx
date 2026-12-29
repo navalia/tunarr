@@ -189,6 +189,66 @@ describe('ChannelStreamingTab', () => {
     },
   );
 
+  test('saves the music video overlay settings', async () => {
+    const onSave = vi.fn();
+    const { user } = renderWithProviders(<StreamingHarness onSave={onSave} />);
+
+    expect(
+      screen.queryByLabelText('Time on Screen (seconds)'),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('Show Title and Artist'));
+    expect(screen.getByText('Artist Name')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Play Animation' }),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Time on Screen (seconds)'), {
+      target: { value: '12' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        musicOverlay: expect.objectContaining({
+          enabled: true,
+          durationSeconds: 12,
+        }),
+      }),
+    );
+  });
+
+  test('swaps the overlay time on screen for an offset from the end', async () => {
+    const onSave = vi.fn();
+    const { user } = renderWithProviders(<StreamingHarness onSave={onSave} />);
+
+    await user.click(screen.getByLabelText('Show Title and Artist'));
+    await user.click(screen.getByRole('combobox', { name: 'Stays on Screen' }));
+    await user.click(
+      screen.getByRole('option', { name: 'Until before the end' }),
+    );
+
+    expect(
+      screen.queryByLabelText('Time on Screen (seconds)'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText('Show Again Before the End'),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Until N Seconds Before End'), {
+      target: { value: '20' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        musicOverlay: expect.objectContaining({
+          timing: 'until_end',
+          endOffsetSeconds: 20,
+        }),
+      }),
+    );
+  });
+
   test('preserves partial decimal minutes and stores seconds for watermark time limit', async () => {
     const onSave = vi.fn();
     const { user } = renderWithProviders(<StreamingHarness onSave={onSave} />);

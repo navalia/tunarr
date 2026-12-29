@@ -135,6 +135,8 @@ import { RealtimeBufferSizeInputOption } from '../options/input/RealtimeBufferSi
 import { FrameRateOutputOption } from '../options/output/FrameRateOutputOption.ts';
 import { Pipeline } from './Pipeline.ts';
 import type { PipelineBuilder } from './PipelineBuilder.ts';
+import { HardwareDownloadFilter } from '../filter/HardwareDownloadFilter.ts';
+import { TextOverlayFilter } from '../filter/TextOverlayFilter.ts';
 
 // Args passed to each setter -- we use an object here so we
 // 1. can deconstruct args in each implementor to use only what we need
@@ -867,6 +869,33 @@ export abstract class BasePipelineBuilder implements PipelineBuilder {
     ) {
       this.pipelineSteps.push(NoSceneDetectOutputOption(1_000_000_000));
     }
+  }
+
+  /**
+   * Burns the channel's text overlay, after every other overlay. Hardware
+   * frames are downloaded first; the pixel format steps upload them again.
+   */
+  protected addTextOverlay(currentState: FrameState): FrameState {
+    const scriptPath = this.ffmpegState.textOverlayPath;
+    if (!scriptPath) {
+      return currentState;
+    }
+
+    const steps = this.context.filterChain.textOverlayFilterSteps;
+    if (currentState.frameDataLocation === FrameDataLocation.Hardware) {
+      const download = new HardwareDownloadFilter(currentState);
+      currentState = download.nextState(currentState);
+      steps.push(download);
+    }
+
+    // Burned text subtitles already keep source timestamps.
+    const seek = this.context.hasSubtitleTextContext()
+      ? null
+      : this.ffmpegState.start;
+    const overlay = new TextOverlayFilter(scriptPath, seek);
+    steps.push(overlay);
+
+    return overlay.nextState(currentState);
   }
 
   protected setStreamSeek() {

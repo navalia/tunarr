@@ -1,5 +1,6 @@
 import type { SaveableChannel, UpdateChannelRequest } from '@tunarr/types';
 import { isEmpty, isNil, reject } from 'lodash-es';
+import { toSaveableMusicOverlay } from './musicOverlay.ts';
 import { isNonEmptyString } from './util.ts';
 
 /**
@@ -27,6 +28,7 @@ export function toSaveableChannel(
       ? data.guideFlexTitle
       : undefined,
     fillerCollections: data.fillerCollections,
+    musicOverlay: toSaveableMusicOverlay(data.musicOverlay),
     watermark: data.watermark
       ? {
           ...data.watermark,

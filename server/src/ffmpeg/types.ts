@@ -1,4 +1,4 @@
-import type { ChannelStreamMode, Watermark } from '@tunarr/types';
+import type { MusicOverlay, ChannelStreamMode, Watermark } from '@tunarr/types';
 import type {
   SessionConcatStreamMode,
   SessionStreamMode,
@@ -89,10 +89,19 @@ export type StreamSessionCreateArgs = {
  */
 export type StreamEncoding = { mode: 'transcode' } | { mode: 'remux' };
 
+/** Labels burned over one program. */
+export type TextOverlay = {
+  config: MusicOverlay;
+  title: string;
+  artist: string;
+  programDurationMs: number;
+};
+
 export type StreamOptions = {
   startTime: Duration;
   duration: Duration;
   watermark?: Watermark;
+  textOverlay?: TextOverlay;
   realtime?: boolean; // = true,
   extraInputHeaders?: Record<string, string>;
   outputFormat: OutputFormat;

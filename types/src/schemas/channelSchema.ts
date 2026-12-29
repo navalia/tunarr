@@ -71,6 +71,37 @@ export const StrictWatermarkSchema = WatermarkSchema.extend({
     .optional(),
 });
 
+export const MusicOverlayPositions = [
+  'top-left',
+  'top-center',
+  'top-right',
+  'middle-left',
+  'middle-center',
+  'middle-right',
+  'bottom-left',
+  'bottom-center',
+  'bottom-right',
+] as const;
+
+/**
+ * Title and artist drawn over music videos, sliding in and out.
+ */
+export const MusicOverlaySchema = z.object({
+  enabled: z.boolean(),
+  position: z.enum(MusicOverlayPositions),
+  // Percentages of the frame width and height.
+  horizontalMargin: z.number().min(0).max(100),
+  verticalMargin: z.number().min(0).max(100),
+  startDelaySeconds: z.number().min(0),
+  // 'duration' keeps the labels up for durationSeconds; 'until_end' keeps them
+  // up until endOffsetSeconds before the video ends.
+  timing: z.enum(['duration', 'until_end']).default('duration'),
+  durationSeconds: z.number().min(1),
+  endOffsetSeconds: z.number().min(0).default(10),
+  // Also shows the labels before the video ends. Only with 'duration'.
+  repeatBeforeEnd: z.boolean(),
+});
+
 export const FillerCollectionSchema = z.object({
   id: z.string(),
   weight: z.number(),
@@ -197,6 +228,7 @@ export const ChannelSchema = z.object({
   stealth: z.boolean(),
   transcoding: ChannelTranscodingOptionsSchema.optional(),
   watermark: WatermarkSchema.optional(),
+  musicOverlay: MusicOverlaySchema.optional(),
   onDemand: z.object({
     enabled: z.boolean(),
   }),

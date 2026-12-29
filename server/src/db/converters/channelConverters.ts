@@ -9,6 +9,7 @@ import {
 } from '../../util/index.ts';
 import type { ChannelAndLineup } from '../interfaces/IChannelDB.ts';
 import type { ChannelOrmWithRelations } from '../schema/derivedTypes.ts';
+import { storedMusicOverlay } from './storedMusicOverlay.ts';
 
 export const dbChannelToApiChannel = ({
   channel,
@@ -20,6 +21,7 @@ export const dbChannelToApiChannel = ({
     id: channel.uuid,
     number: channel.number,
     watermark: nilToUndefined(channel.watermark),
+    musicOverlay: storedMusicOverlay(channel.musicOverlay),
     fillerCollections: channel.fillerShows.map((filler) => ({
       id: filler.fillerShowUuid,
       cooldownSeconds: filler.cooldown,
@@ -56,6 +58,7 @@ export const ormChannelToApiChannel = ({
     id: channel.uuid,
     number: channel.number,
     watermark: nilToUndefined(channel.watermark),
+    musicOverlay: storedMusicOverlay(channel.musicOverlay),
     fillerCollections: channel.fillerShows?.map((filler) => ({
       id: filler.fillerShowUuid,
       cooldownSeconds: filler.cooldown,

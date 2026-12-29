@@ -16,6 +16,7 @@ import type {
 } from '@tunarr/types';
 import { isEmpty, map, range, round, sumBy } from 'lodash-es';
 import type { DeepRequired } from 'ts-essentials';
+import { DefaultMusicOverlay } from '@/helpers/musicOverlay.ts';
 
 export type ChannelFormTab = 'general' | 'filler' | 'guide' | 'streaming';
 
@@ -46,6 +47,7 @@ export const channelFormSections: readonly FormSectionDef<ChannelFormTab>[] = [
       'useEtvNext',
       'streamSelectionProfileId',
       'watermark',
+      'musicOverlay',
     ],
   },
 ];
@@ -109,6 +111,7 @@ export function toChannelFormValues(channel: Channel): ChannelFormValues {
       soundtrack:
         channel.offline.soundtrack ?? DefaultChannel.offline.soundtrack ?? '',
     },
+    musicOverlay: { ...DefaultMusicOverlay, ...channel.musicOverlay },
     watermark: {
       ...(channel.watermark ?? {}),
       enabled: channel.watermark?.enabled ?? false,
@@ -344,6 +347,41 @@ export function validateChannelForm(
     }
     if (!isNonNegativeFinite(values.watermark.duration)) {
       errors['watermark.duration'] = t`Enter a number of minutes, 0 or more.`;
+    }
+  }
+
+  const musicOverlayActive =
+    values.musicOverlay?.enabled &&
+    values.streamMode !== 'hls_direct' &&
+    values.streamMode !== 'hls_direct_v2';
+
+  if (values.musicOverlay && musicOverlayActive) {
+    const overlay = values.musicOverlay;
+    if (!isWatermarkPercent(overlay.horizontalMargin)) {
+      errors['musicOverlay.horizontalMargin'] =
+        t`Enter a percentage between 0 and 100.`;
+    }
+    if (!isWatermarkPercent(overlay.verticalMargin)) {
+      errors['musicOverlay.verticalMargin'] =
+        t`Enter a percentage between 0 and 100.`;
+    }
+    if (!isNonNegativeFinite(overlay.startDelaySeconds)) {
+      errors['musicOverlay.startDelaySeconds'] =
+        t`Enter a number of seconds, 0 or more.`;
+    }
+    if (
+      overlay.timing === 'duration' &&
+      (!Number.isFinite(overlay.durationSeconds) || overlay.durationSeconds < 1)
+    ) {
+      errors['musicOverlay.durationSeconds'] =
+        t`Enter a number of seconds, 1 or more.`;
+    }
+    if (
+      overlay.timing === 'until_end' &&
+      !isNonNegativeFinite(overlay.endOffsetSeconds)
+    ) {
+      errors['musicOverlay.endOffsetSeconds'] =
+        t`Enter a number of seconds, 0 or more.`;
     }
   }
 
