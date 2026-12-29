@@ -3335,6 +3335,24 @@ export type GetChannelsResponses = {
             durationSeconds: number;
             endOffsetSeconds: number;
             repeatBeforeEnd: boolean;
+            font: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+            sizePercent: number;
+            order: 'artist_first' | 'title_first';
+            artistColor: string;
+            titleColor: string;
+            backdrop: 'outline' | 'box' | 'none';
+            backdropColor: string;
+            backdropOpacity: number;
+            entrance: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+            slideDistancePercent: number;
+            slideSeconds: number;
+            fadeSeconds: number;
+            uppercase: boolean;
+            artistOpacity: number;
+            titleOpacity: number;
+            secondLineScalePercent: number;
+            secondLineBold: boolean;
+            lineDelaySeconds: number;
         };
         onDemand: {
             enabled: boolean;
@@ -3420,6 +3438,24 @@ export type CreateChannelV2Data = {
                 durationSeconds: number;
                 endOffsetSeconds?: number;
                 repeatBeforeEnd: boolean;
+                font?: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+                sizePercent?: number;
+                order?: 'artist_first' | 'title_first';
+                artistColor?: string;
+                titleColor?: string;
+                backdrop?: 'outline' | 'box' | 'none';
+                backdropColor?: string;
+                backdropOpacity?: number;
+                entrance?: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+                slideDistancePercent?: number;
+                slideSeconds?: number;
+                fadeSeconds?: number;
+                uppercase?: boolean;
+                artistOpacity?: number;
+                titleOpacity?: number;
+                secondLineScalePercent?: number;
+                secondLineBold?: boolean;
+                lineDelaySeconds?: number;
             };
             onDemand?: {
                 enabled: boolean;
@@ -3524,6 +3560,24 @@ export type CreateChannelV2Responses = {
             durationSeconds: number;
             endOffsetSeconds: number;
             repeatBeforeEnd: boolean;
+            font: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+            sizePercent: number;
+            order: 'artist_first' | 'title_first';
+            artistColor: string;
+            titleColor: string;
+            backdrop: 'outline' | 'box' | 'none';
+            backdropColor: string;
+            backdropOpacity: number;
+            entrance: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+            slideDistancePercent: number;
+            slideSeconds: number;
+            fadeSeconds: number;
+            uppercase: boolean;
+            artistOpacity: number;
+            titleOpacity: number;
+            secondLineScalePercent: number;
+            secondLineBold: boolean;
+            lineDelaySeconds: number;
         };
         onDemand: {
             enabled: boolean;
@@ -3661,6 +3715,24 @@ export type GetChannelsByNumberV2Responses = {
             durationSeconds: number;
             endOffsetSeconds: number;
             repeatBeforeEnd: boolean;
+            font: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+            sizePercent: number;
+            order: 'artist_first' | 'title_first';
+            artistColor: string;
+            titleColor: string;
+            backdrop: 'outline' | 'box' | 'none';
+            backdropColor: string;
+            backdropOpacity: number;
+            entrance: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+            slideDistancePercent: number;
+            slideSeconds: number;
+            fadeSeconds: number;
+            uppercase: boolean;
+            artistOpacity: number;
+            titleOpacity: number;
+            secondLineScalePercent: number;
+            secondLineBold: boolean;
+            lineDelaySeconds: number;
         };
         onDemand: {
             enabled: boolean;
@@ -3744,6 +3816,24 @@ export type PutApiChannelsByIdData = {
             durationSeconds: number;
             endOffsetSeconds?: number;
             repeatBeforeEnd: boolean;
+            font?: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+            sizePercent?: number;
+            order?: 'artist_first' | 'title_first';
+            artistColor?: string;
+            titleColor?: string;
+            backdrop?: 'outline' | 'box' | 'none';
+            backdropColor?: string;
+            backdropOpacity?: number;
+            entrance?: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+            slideDistancePercent?: number;
+            slideSeconds?: number;
+            fadeSeconds?: number;
+            uppercase?: boolean;
+            artistOpacity?: number;
+            titleOpacity?: number;
+            secondLineScalePercent?: number;
+            secondLineBold?: boolean;
+            lineDelaySeconds?: number;
         };
         onDemand?: {
             enabled: boolean;
@@ -3850,6 +3940,24 @@ export type PutApiChannelsByIdResponses = {
             durationSeconds: number;
             endOffsetSeconds: number;
             repeatBeforeEnd: boolean;
+            font: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+            sizePercent: number;
+            order: 'artist_first' | 'title_first';
+            artistColor: string;
+            titleColor: string;
+            backdrop: 'outline' | 'box' | 'none';
+            backdropColor: string;
+            backdropOpacity: number;
+            entrance: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+            slideDistancePercent: number;
+            slideSeconds: number;
+            fadeSeconds: number;
+            uppercase: boolean;
+            artistOpacity: number;
+            titleOpacity: number;
+            secondLineScalePercent: number;
+            secondLineBold: boolean;
+            lineDelaySeconds: number;
         };
         onDemand: {
             enabled: boolean;
@@ -5945,6 +6053,24 @@ export type GetApiChannelsByIdScheduleResponses = {
                         durationSeconds: number;
                         endOffsetSeconds: number;
                         repeatBeforeEnd: boolean;
+                        font: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+                        sizePercent: number;
+                        order: 'artist_first' | 'title_first';
+                        artistColor: string;
+                        titleColor: string;
+                        backdrop: 'outline' | 'box' | 'none';
+                        backdropColor: string;
+                        backdropOpacity: number;
+                        entrance: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+                        slideDistancePercent: number;
+                        slideSeconds: number;
+                        fadeSeconds: number;
+                        uppercase: boolean;
+                        artistOpacity: number;
+                        titleOpacity: number;
+                        secondLineScalePercent: number;
+                        secondLineBold: boolean;
+                        lineDelaySeconds: number;
                     };
                     onDemand: {
                         enabled: boolean;
@@ -6296,6 +6422,24 @@ export type GetApiChannelsByIdScheduleResponses = {
                         durationSeconds: number;
                         endOffsetSeconds: number;
                         repeatBeforeEnd: boolean;
+                        font: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+                        sizePercent: number;
+                        order: 'artist_first' | 'title_first';
+                        artistColor: string;
+                        titleColor: string;
+                        backdrop: 'outline' | 'box' | 'none';
+                        backdropColor: string;
+                        backdropOpacity: number;
+                        entrance: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+                        slideDistancePercent: number;
+                        slideSeconds: number;
+                        fadeSeconds: number;
+                        uppercase: boolean;
+                        artistOpacity: number;
+                        titleOpacity: number;
+                        secondLineScalePercent: number;
+                        secondLineBold: boolean;
+                        lineDelaySeconds: number;
                     };
                     onDemand: {
                         enabled: boolean;
@@ -9800,6 +9944,34 @@ export type GetApiMediaLibrariesByLibraryIdResponses = {
 };
 
 export type GetApiMediaLibrariesByLibraryIdResponse = GetApiMediaLibrariesByLibraryIdResponses[keyof GetApiMediaLibrariesByLibraryIdResponses];
+
+export type GetApiMediaLibrariesByLibraryIdArtistsData = {
+    body?: never;
+    path: {
+        libraryId: string;
+    };
+    query?: never;
+    url: '/api/media-libraries/{libraryId}/artists';
+};
+
+export type GetApiMediaLibrariesByLibraryIdArtistsErrors = {
+    /**
+     * Default Response
+     */
+    404: unknown;
+};
+
+export type GetApiMediaLibrariesByLibraryIdArtistsResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<{
+        name: string;
+        videoCount: number;
+    }>;
+};
+
+export type GetApiMediaLibrariesByLibraryIdArtistsResponse = GetApiMediaLibrariesByLibraryIdArtistsResponses[keyof GetApiMediaLibrariesByLibraryIdArtistsResponses];
 
 export type GetApiMediaLibrariesByLibraryIdProgramsData = {
     body?: never;
@@ -14439,6 +14611,24 @@ export type PostApiTroubleshootResponses = {
                 durationSeconds: number;
                 endOffsetSeconds: number;
                 repeatBeforeEnd: boolean;
+                font: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+                sizePercent: number;
+                order: 'artist_first' | 'title_first';
+                artistColor: string;
+                titleColor: string;
+                backdrop: 'outline' | 'box' | 'none';
+                backdropColor: string;
+                backdropOpacity: number;
+                entrance: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+                slideDistancePercent: number;
+                slideSeconds: number;
+                fadeSeconds: number;
+                uppercase: boolean;
+                artistOpacity: number;
+                titleOpacity: number;
+                secondLineScalePercent: number;
+                secondLineBold: boolean;
+                lineDelaySeconds: number;
             };
             onDemand: {
                 enabled: boolean;
@@ -16724,6 +16914,24 @@ export type PostApiAutoChannelsCreateResponses = {
             durationSeconds: number;
             endOffsetSeconds: number;
             repeatBeforeEnd: boolean;
+            font: 'DejaVu Sans' | 'Liberation Sans' | 'Liberation Serif' | 'Lato' | 'Nunito' | 'Open Sans' | 'Roboto';
+            sizePercent: number;
+            order: 'artist_first' | 'title_first';
+            artistColor: string;
+            titleColor: string;
+            backdrop: 'outline' | 'box' | 'none';
+            backdropColor: string;
+            backdropOpacity: number;
+            entrance: 'auto' | 'left' | 'right' | 'top' | 'bottom' | 'fade';
+            slideDistancePercent: number;
+            slideSeconds: number;
+            fadeSeconds: number;
+            uppercase: boolean;
+            artistOpacity: number;
+            titleOpacity: number;
+            secondLineScalePercent: number;
+            secondLineBold: boolean;
+            lineDelaySeconds: number;
         };
         onDemand: {
             enabled: boolean;

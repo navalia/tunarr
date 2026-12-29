@@ -23,8 +23,9 @@ rm /var/lib/dpkg/info/libc-bin.*
 apt-get clean
 apt-get update --fix-missing
 apt-get install libc-bin
-# fonts-dejavu-core: font of the music video overlay.
-apt-get install -y ca-certificates curl gnupg unzip wget musl-dev gosu fonts-dejavu-core
+# fonts-*: choices of the music video overlay (MusicOverlayFonts).
+apt-get install -y ca-certificates curl gnupg unzip wget musl-dev gosu fonts-dejavu-core \
+    fonts-liberation fonts-lato fonts-open-sans fonts-roboto-unhinted
 ln -s /usr/lib/x86_64-linux-musl/libc.so /lib/libc.musl-x86_64.so.1
 EOF
 
@@ -40,6 +41,20 @@ echo "${YT_DLP_SHA256}  /usr/local/bin/yt-dlp" | sha256sum -c -
 chmod +x /usr/local/bin/yt-dlp
 yt-dlp --version
 rm -rf /var/lib/apt/lists/*
+EOF
+
+# Nunito, for the music video overlay. No distribution packages it, and the
+# current releases only ship a variable font, so the static files are pinned.
+RUN <<EOF
+set -eux
+dir=/usr/local/share/fonts/nunito
+repo=https://raw.githubusercontent.com/googlefonts/nunito/c36dc909ade64d771d249b0e01ff20dd9b7c0a48
+mkdir -p "$dir"
+curl -fsSL "$repo/fonts/Nunito-Regular.ttf" -o "$dir/Nunito-Regular.ttf"
+curl -fsSL "$repo/fonts/Nunito-Bold.ttf" -o "$dir/Nunito-Bold.ttf"
+echo "96a2bf793dd663407f49bcd219fe5abca8d52ce98d47b6063e3843db5d17bcdd  $dir/Nunito-Regular.ttf" | sha256sum -c -
+echo "4525fec0d2f1821c3ab039bd089130ed65f14282495321dd768a6bfb34b75902  $dir/Nunito-Bold.ttf" | sha256sum -c -
+fc-cache -f "$dir"
 EOF
 
 # Install node - we still need this for some dev tools (for now)

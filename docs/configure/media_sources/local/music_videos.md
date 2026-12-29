@@ -21,6 +21,15 @@ music_videos/
 └ Random Video.nfo
 ```
 
+## Artists
+
+The artist of a video comes from its NFO file, then from its embedded tags, and
+last from the name of its folder directly under the library root.
+
+A music video library, from any source, opens divided by artist. Pick an artist
+to see their videos, or choose **All videos** for the flat list with search. If
+no artists appear, run a force scan of the library.
+
 ## Supported Video Formats
 
 Music video libraries support the same video formats as other local libraries, including `.mp4`, `.mkv`, `.avi`, `.mov`, `.wmv`, `.flv`, `.webm`, and others.

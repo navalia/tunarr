@@ -83,6 +83,29 @@ export const MusicOverlayPositions = [
   'bottom-right',
 ] as const;
 
+// Fonts the Docker image installs.
+export const MusicOverlayFonts = [
+  'DejaVu Sans',
+  'Liberation Sans',
+  'Liberation Serif',
+  'Lato',
+  'Nunito',
+  'Open Sans',
+  'Roboto',
+] as const;
+
+export const MusicOverlayEntrances = [
+  // The nearest side edge, or from below in the centre column.
+  'auto',
+  'left',
+  'right',
+  'top',
+  'bottom',
+  'fade',
+] as const;
+
+const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
 /**
  * Title and artist drawn over music videos, sliding in and out.
  */
@@ -100,6 +123,35 @@ export const MusicOverlaySchema = z.object({
   endOffsetSeconds: z.number().min(0).default(10),
   // Also shows the labels before the video ends. Only with 'duration'.
   repeatBeforeEnd: z.boolean(),
+
+  font: z.enum(MusicOverlayFonts).default('DejaVu Sans'),
+  // Height of the first line, as a percentage of the frame height.
+  sizePercent: z.number().min(1).max(20).default(4.5),
+  // The first line is bold and larger.
+  order: z.enum(['artist_first', 'title_first']).default('artist_first'),
+  artistColor: HexColorSchema.default('#ffffff'),
+  titleColor: HexColorSchema.default('#ffffff'),
+  backdrop: z.enum(['outline', 'box', 'none']).default('outline'),
+  // Color of the outline or box.
+  backdropColor: HexColorSchema.default('#000000'),
+  // Opacity of the box.
+  backdropOpacity: z.number().min(0).max(100).default(60),
+
+  // The labels leave the way they came.
+  entrance: z.enum(MusicOverlayEntrances).default('auto'),
+  // Percentage of the frame width, or height for top and bottom.
+  slideDistancePercent: z.number().min(0).max(100).default(15),
+  slideSeconds: z.number().min(0).max(5).default(0.6),
+  fadeSeconds: z.number().min(0).max(5).default(0.5),
+
+  uppercase: z.boolean().default(false),
+  artistOpacity: z.number().min(0).max(100).default(100),
+  titleOpacity: z.number().min(0).max(100).default(100),
+  // The second line, relative to the first.
+  secondLineScalePercent: z.number().min(10).max(200).default(80),
+  secondLineBold: z.boolean().default(false),
+  // How long the second line trails the first, coming and going.
+  lineDelaySeconds: z.number().min(0).max(2).default(0),
 });
 
 export const FillerCollectionSchema = z.object({

@@ -324,6 +324,10 @@ export class ProgramDB implements IProgramDB {
     );
   }
 
+  getMusicVideoArtists(libraryId: string) {
+    return this.searchRepo.getMusicVideoArtists(libraryId);
+  }
+
   getMediaSourceLibraryPrograms(
     libraryId: string,
     params: PageParams,

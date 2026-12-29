@@ -369,6 +369,43 @@ export function validateChannelForm(
       errors['musicOverlay.startDelaySeconds'] =
         t`Enter a number of seconds, 0 or more.`;
     }
+    if (!(overlay.sizePercent >= 1 && overlay.sizePercent <= 20)) {
+      errors['musicOverlay.sizePercent'] =
+        t`Enter a percentage between 1 and 20.`;
+    }
+    if (!isWatermarkPercent(overlay.backdropOpacity)) {
+      errors['musicOverlay.backdropOpacity'] =
+        t`Enter a percentage between 0 and 100.`;
+    }
+    if (!isWatermarkPercent(overlay.slideDistancePercent)) {
+      errors['musicOverlay.slideDistancePercent'] =
+        t`Enter a percentage between 0 and 100.`;
+    }
+    for (const key of ['artistOpacity', 'titleOpacity'] as const) {
+      if (!isWatermarkPercent(overlay[key])) {
+        errors[`musicOverlay.${key}`] =
+          t`Enter a percentage between 0 and 100.`;
+      }
+    }
+    if (
+      !(
+        overlay.secondLineScalePercent >= 10 &&
+        overlay.secondLineScalePercent <= 200
+      )
+    ) {
+      errors['musicOverlay.secondLineScalePercent'] =
+        t`Enter a percentage between 10 and 200.`;
+    }
+    if (!(overlay.lineDelaySeconds >= 0 && overlay.lineDelaySeconds <= 2)) {
+      errors['musicOverlay.lineDelaySeconds'] =
+        t`Enter a number of seconds between 0 and 2.`;
+    }
+    for (const key of ['slideSeconds', 'fadeSeconds'] as const) {
+      if (!(overlay[key] >= 0 && overlay[key] <= 5)) {
+        errors[`musicOverlay.${key}`] =
+          t`Enter a number of seconds between 0 and 5.`;
+      }
+    }
     if (
       overlay.timing === 'duration' &&
       (!Number.isFinite(overlay.durationSeconds) || overlay.durationSeconds < 1)

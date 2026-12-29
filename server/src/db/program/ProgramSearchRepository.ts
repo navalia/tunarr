@@ -1,12 +1,13 @@
 import type { PageParams } from '@/db/interfaces/IChannelDB.js';
 import type {
   ProgramCanonicalIdLookupResult,
+  LibraryArtist,
   ProgramGroupingCanonicalIdLookupResult,
 } from '@/db/interfaces/IProgramDB.js';
 import { KEYS } from '@/types/inject.js';
 import type { PagedResult } from '@/types/util.js';
 import type { Column } from 'drizzle-orm';
-import { eq } from 'drizzle-orm';
+import { and, count, eq, ne, sql } from 'drizzle-orm';
 import { inject, injectable } from 'inversify';
 import type { Kysely } from 'kysely';
 import { jsonArrayFrom } from 'kysely/helpers/sqlite';
@@ -67,6 +68,27 @@ export class ProgramSearchRepository {
       }),
     ]);
     return { total, results };
+  }
+
+  /** Artists of a library's music videos, with how many videos each one has. */
+  async getMusicVideoArtists(libraryId: string): Promise<LibraryArtist[]> {
+    const rows = await this.drizzleDB
+      .select({
+        name: sql<string>`min(${Program.artistName})`,
+        videoCount: count(),
+      })
+      .from(Program)
+      .where(
+        and(
+          eq(Program.libraryId, libraryId),
+          eq(Program.type, 'music_video'),
+          ne(Program.artistName, ''),
+        ),
+      )
+      // The search index matches names ignoring case, so group them that way.
+      .groupBy(sql`lower(${Program.artistName})`);
+
+    return rows.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async getProgramInfoForMediaSource(

@@ -109,6 +109,7 @@ import {
   type QueryResult,
 } from '../BaseApiClient.js';
 import { MediaSourceApiClient } from '../MediaSourceApiClient.ts';
+import { musicVideoArtist } from '../musicVideoArtist.ts';
 
 const RequiredLibraryFields = [
   'Path',
@@ -1825,7 +1826,7 @@ export class JellyfinApiClient extends MediaSourceApiClient<JellyfinItemTypes> {
       // tagline: find(video.Taglines, isNonEmptyString) ?? null,
       tags: video.Tags?.filter(isNonEmptyString) ?? [],
       // summary: null,
-      artistName: video.Artists?.join(', ') ?? video.AlbumArtist ?? null,
+      artistName: musicVideoArtist(video),
       albumName: video.Album ?? null,
       type: 'music_video',
       mediaItem,

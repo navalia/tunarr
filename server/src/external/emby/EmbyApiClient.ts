@@ -109,6 +109,7 @@ import {
   type QueryResult,
 } from '../BaseApiClient.ts';
 import { MediaSourceApiClient } from '../MediaSourceApiClient.ts';
+import { musicVideoArtist } from '../musicVideoArtist.ts';
 
 const RequiredLibraryFields = [
   'Path',
@@ -1821,7 +1822,7 @@ export class EmbyApiClient extends MediaSourceApiClient<EmbyItemTypes> {
         video.TagItems?.map((item) => item.Name).filter(isNonEmptyString) ?? [],
       ),
       // summary: null,
-      artistName: video.Artists?.join(', ') ?? video.AlbumArtist ?? null,
+      artistName: musicVideoArtist(video),
       albumName: video.Album ?? null,
       type: 'music_video',
       mediaItem,

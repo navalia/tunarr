@@ -312,6 +312,35 @@ export const mediaSourceRouter: RouterPluginAsyncCallback = async (
   );
 
   fastify.get(
+    '/media-libraries/:libraryId/artists',
+    {
+      schema: {
+        tags: ['Media Library'],
+        params: z.object({
+          libraryId: z.string(),
+        }),
+        response: {
+          200: z.array(z.object({ name: z.string(), videoCount: z.number() })),
+          404: z.void(),
+        },
+      },
+    },
+    async (req, res) => {
+      const library = await req.serverCtx.mediaSourceDB.getLibrary(
+        req.params.libraryId,
+      );
+
+      if (!library) {
+        return res.status(404).send();
+      }
+
+      return res.send(
+        await req.serverCtx.programDB.getMusicVideoArtists(library.uuid),
+      );
+    },
+  );
+
+  fastify.get(
     '/media-libraries/:libraryId/programs',
     {
       schema: {

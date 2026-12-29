@@ -249,6 +249,67 @@ describe('ChannelStreamingTab', () => {
     );
   });
 
+  test('fills the fields from a style preset', async () => {
+    const onSave = vi.fn();
+    const { user } = renderWithProviders(<StreamingHarness onSave={onSave} />);
+
+    await user.click(screen.getByLabelText('Show Title and Artist'));
+    await user.click(screen.getByRole('button', { name: 'MTV' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        musicOverlay: expect.objectContaining({
+          enabled: true,
+          font: 'Nunito',
+          position: 'top-right',
+        }),
+      }),
+    );
+  });
+
+  test('shows the watermark in the overlay preview while it is on', async () => {
+    const { user } = renderWithProviders(<StreamingHarness />);
+
+    await user.click(screen.getByLabelText('Show Title and Artist'));
+    // One in the watermark section, one in the overlay preview.
+    expect(screen.getAllByTestId('watermark-preview')).toHaveLength(2);
+
+    await user.click(screen.getByLabelText('Enable Watermark'));
+    expect(screen.queryAllByTestId('watermark-preview')).toHaveLength(0);
+  });
+
+  test('saves the overlay style and hides what does not apply', async () => {
+    const onSave = vi.fn();
+    const { user } = renderWithProviders(<StreamingHarness onSave={onSave} />);
+    const choose = async (select: string, option: string) => {
+      await user.click(screen.getByRole('combobox', { name: select }));
+      await user.click(screen.getByRole('option', { name: option }));
+    };
+
+    await user.click(screen.getByLabelText('Show Title and Artist'));
+    expect(screen.queryByLabelText('Box Opacity %')).not.toBeInTheDocument();
+
+    await choose('Backdrop', 'Box behind the text');
+    await choose('Entrance', 'Fade only');
+
+    const settings = screen.getByRole('group', { name: 'Overlay settings' });
+    expect(
+      within(settings).getByLabelText('Box Opacity %'),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Slide Distance %')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        musicOverlay: expect.objectContaining({
+          backdrop: 'box',
+          entrance: 'fade',
+        }),
+      }),
+    );
+  });
+
   test('preserves partial decimal minutes and stores seconds for watermark time limit', async () => {
     const onSave = vi.fn();
     const { user } = renderWithProviders(<StreamingHarness onSave={onSave} />);

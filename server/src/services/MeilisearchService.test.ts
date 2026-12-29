@@ -1165,6 +1165,13 @@ describe('MeilisearchService.buildFilterExpression', () => {
 });
 
 describe('ProgramsIndex settings and movie plot indexing', () => {
+  test('music videos can be filtered by artist', () => {
+    const { filterableAttributes } =
+      buildMeilisearchIndexSettings(ProgramsIndex);
+
+    expect(filterableAttributes).toContain('artistName');
+  });
+
   test('buildMeilisearchIndexSettings includes searchableAttributes in priority order', () => {
     const settings = buildMeilisearchIndexSettings(ProgramsIndex);
 

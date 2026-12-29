@@ -1,6 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { tag } from '@tunarr/types';
 import dayjs from 'dayjs';
+import { eq } from 'drizzle-orm';
 import tmp from 'tmp-promise';
 import { v4 } from 'uuid';
 import { test as baseTest, describe, expect } from 'vitest';
@@ -194,5 +195,27 @@ describe('ProgramSearchRepository.getProgramInfoForMediaSourceLibrary', () => {
 
     expect(info['ok']?.state).toBe('ok');
     expect(info['missing']?.state).toBe('missing');
+  });
+});
+
+describe('ProgramSearchRepository.getMusicVideoArtists', () => {
+  test('counts videos per artist, ignoring case and unnamed videos', async ({
+    drizzle,
+    repo,
+  }) => {
+    const libraryId = await createLibrary(drizzle);
+    const uuids = await insertPrograms(drizzle, libraryId, 5);
+    const artists = ['Muse', 'muse', 'Air', '', null];
+    for (const [index, uuid] of uuids.entries()) {
+      await drizzle
+        .update(Program)
+        .set({ type: 'music_video', artistName: artists[index] })
+        .where(eq(Program.uuid, uuid));
+    }
+
+    await expect(repo.getMusicVideoArtists(libraryId)).resolves.toEqual([
+      { name: 'Air', videoCount: 1 },
+      { name: 'Muse', videoCount: 2 },
+    ]);
   });
 });

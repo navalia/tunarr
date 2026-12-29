@@ -34,6 +34,11 @@ import type { ProgramGroupingType } from '../schema/ProgramGrouping.ts';
 import type { MediaSourceId, MediaSourceType } from '../schema/base.js';
 import type { PageParams } from './IChannelDB.ts';
 
+export type LibraryArtist = {
+  name: string;
+  videoCount: number;
+};
+
 export interface IProgramDB {
   // TODO: Allow null narrowing on mediaSourceId
   getProgramById(id: string): Promise<Maybe<ProgramOrmWithExternalIds>>;
@@ -213,6 +218,8 @@ export interface IProgramDB {
     mediaSourceId: string,
     type?: ProgramType,
   ): Promise<ProgramDao[]>;
+
+  getMusicVideoArtists(libraryId: string): Promise<LibraryArtist[]>;
 
   getMediaSourceLibraryPrograms(
     libraryId: string,

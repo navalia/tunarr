@@ -326,7 +326,11 @@ export class LocalMusicVideoScanner extends FileSystemScanner {
     }
 
     const metadata = (
-      await this.loadVideoMetadata(fullFilePath, formatTags)
+      await this.loadVideoMetadata(
+        fullFilePath,
+        context.library.externalKey,
+        formatTags,
+      )
     ).getOrThrow();
 
     metadata.tags.push(file.parentPath);
@@ -383,10 +387,12 @@ export class LocalMusicVideoScanner extends FileSystemScanner {
 
   private async loadVideoMetadata(
     fullVideoFilePath: string,
+    libraryRoot: string,
     formatTags?: Record<string, string>,
   ): Promise<Result<MusicVideoMetadata>> {
     const probeMeta = this.extractMetadataFromFormatTags(formatTags);
     const nfoPath = await this.findNfoFile(fullVideoFilePath);
+    const folderArtist = artistNameFromPath(libraryRoot, fullVideoFilePath);
 
     if (!isNonEmptyString(nfoPath)) {
       const fallback =
@@ -397,7 +403,7 @@ export class LocalMusicVideoScanner extends FileSystemScanner {
         ...fallback,
         title: probeMeta.title ?? fallback.title,
         sortTitle: titleToSortTitle(probeMeta.title ?? fallback.title),
-        artistName: probeMeta.artistName ?? null,
+        artistName: probeMeta.artistName ?? folderArtist,
         albumName: probeMeta.albumName ?? null,
         year: probeMeta.year ?? fallback.year,
       });
@@ -415,7 +421,8 @@ export class LocalMusicVideoScanner extends FileSystemScanner {
 
     return Result.success({
       ...nfoMetadata,
-      artistName: nfoMetadata.artistName ?? probeMeta.artistName ?? null,
+      artistName:
+        nfoMetadata.artistName ?? probeMeta.artistName ?? folderArtist,
       albumName: nfoMetadata.albumName ?? probeMeta.albumName ?? null,
       year: nfoMetadata.year ?? probeMeta.year ?? null,
     });
@@ -535,6 +542,22 @@ export class LocalMusicVideoScanner extends FileSystemScanner {
 
     return scanResult;
   }
+}
+
+/**
+ * The artist of a video in an `Artist/.../video` layout: the first folder under
+ * the library root.
+ *
+ * @returns null for a file in the root itself or outside of it.
+ */
+export function artistNameFromPath(
+  libraryRoot: string,
+  filePath: string,
+): string | null {
+  const [artist, ...rest] = path
+    .relative(libraryRoot, filePath)
+    .split(path.sep);
+  return artist && artist !== '..' && rest.length > 0 ? artist : null;
 }
 
 export function musicVideoNfoToMetadata(

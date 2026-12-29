@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { MusicVideoNfoParser } from '../../nfo/MusicVideoNfoParser.ts';
 import type { MusicVideoNfo } from '../../nfo/NfoSchemas.ts';
-import { musicVideoNfoToMetadata } from './LocalMusicVideoScanner.ts';
+import {
+  artistNameFromPath,
+  musicVideoNfoToMetadata,
+} from './LocalMusicVideoScanner.ts';
 
 function baseNfo(overrides: Partial<MusicVideoNfo> = {}): MusicVideoNfo {
   return {
@@ -78,5 +81,21 @@ describe('musicVideoNfoToMetadata', () => {
     expect(metadata.year).toBeNull();
     expect(metadata.releaseDate).toBeNull();
     expect(metadata.releaseDateString).toBeNull();
+  });
+});
+
+describe('artistNameFromPath', () => {
+  test('takes the first folder under the library root', () => {
+    expect(artistNameFromPath('/videos', '/videos/Level 42/Hot.mkv')).toBe(
+      'Level 42',
+    );
+    expect(artistNameFromPath('/videos/', '/videos/Queen/Live/One.mkv')).toBe(
+      'Queen',
+    );
+  });
+
+  test('returns null without an artist folder', () => {
+    expect(artistNameFromPath('/videos', '/videos/Hot.mkv')).toBeNull();
+    expect(artistNameFromPath('/videos', '/other/Queen/One.mkv')).toBeNull();
   });
 });

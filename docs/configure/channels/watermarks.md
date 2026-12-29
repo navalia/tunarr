@@ -22,7 +22,7 @@ Global settings, such as target resolution, bit rate, and buffer size can be ove
 
 ## Music video overlay
 
-**Music Video Overlay**, in the channel's Streaming tab, shows the artist and title over music videos. The labels slide and fade in from the nearest side of the frame (from below when centered), stay on screen, then slide out. Fillers, commercials and other program types are left clean.
+**Music Video Overlay**, in the channel's Streaming tab, shows the artist and title over music videos. By default the labels slide and fade in from the nearest side of the frame (from below when centered), stay on screen, then slide out. Fillers, commercials and other program types are left clean.
 
 | Setting | Effect |
 |---------|--------|
@@ -33,10 +33,23 @@ Global settings, such as target resolution, bit rate, and buffer size can be ove
 | Time on Screen | Seconds each appearance lasts, with a fixed time. |
 | Until N Seconds Before End | The labels stay up and leave this many seconds before the video ends. |
 | Show Again Before the End | With a fixed time, repeats the labels as long before the end as they appeared after the start. |
+| Font / Text Size % | One of the fonts in the Docker image, and the height of the first line as a share of the frame. |
+| Line Order | Which of artist and title is the first, bold line. |
+| Artist / Title Color | Color of each line. |
+| Backdrop | An outline with shadow, a box behind the text (with color and opacity), or nothing. |
+| Entrance | The side the labels slide in from and leave by. **Nearest side** follows the position; **Fade only** does not move them. |
+| Slide Distance % / Duration | How far the labels travel and how long it takes. |
+| Fade Duration | How long the fade in and out takes. 0 cuts. |
+| Upper Case | Writes both lines in capitals. |
+| Second Line Size % / Bold | How the second line compares with the first. |
+| Artist / Title Opacity % | Transparency of each line. |
+| Second Line Delay | How long the second line trails the first, coming and going. |
 
-The channel form previews the position and margins with sample labels, and **Play Animation** replays the slide and fade. The preview is an approximation: the font and outline on stream can differ.
+**Style Preset** fills every setting at once: **Classic** is the default look, **MTV** puts two upper case lines in Nunito at the top right, the artist faded and trailing the title. Everything stays editable afterwards.
 
-The labels come from the video's metadata (NFO file, media server or file tags). The overlay needs transcoding, so it is unavailable in HLS Direct modes, and the ErsatzTV next backend does not draw it. **Disable Watermarks** in a transcode config hides it too.
+The channel form previews position, text style and animation with sample labels, next to the channel watermark when it is on, and **Play Animation** replays it with a shortened rest. The preview is an approximation: it uses the fonts of your browser's computer, and the outline on stream can differ.
+
+The labels come from the video's metadata (NFO file, media server or file tags). In a local library, a video without an artist takes the name of its artist folder (`Artist/video.mkv`); Jellyfin and Emby videos without an artist take the name of the folder holding the file. Force a rescan to apply this to videos already scanned. The overlay needs transcoding, so it is unavailable in HLS Direct modes, and the ErsatzTV next backend does not draw it. **Disable Watermarks** in a transcode config hides it too.
 
 The text is drawn on the CPU. With hardware acceleration, frames are copied from the GPU for it, a copy VAAPI already makes for a channel watermark and QSV makes for every channel.
 

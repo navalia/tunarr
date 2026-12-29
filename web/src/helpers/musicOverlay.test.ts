@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { DefaultMusicOverlay, toSaveableMusicOverlay } from './musicOverlay.ts';
+import { MusicOverlaySchema } from '@tunarr/types/schemas';
+import {
+  DefaultMusicOverlay,
+  MusicOverlayPresets,
+  toSaveableMusicOverlay,
+} from './musicOverlay.ts';
 
 describe('toSaveableMusicOverlay', () => {
   test('keeps valid values and omits a missing overlay', () => {
@@ -18,4 +23,13 @@ describe('toSaveableMusicOverlay', () => {
       }),
     ).toEqual({ ...DefaultMusicOverlay, enabled: true });
   });
+});
+
+describe('MusicOverlayPresets', () => {
+  test.each(Object.entries(MusicOverlayPresets))(
+    '%s passes validation',
+    (_, preset) => {
+      expect(MusicOverlaySchema.safeParse(preset).success).toBe(true);
+    },
+  );
 });

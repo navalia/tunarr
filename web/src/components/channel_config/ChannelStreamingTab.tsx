@@ -23,7 +23,6 @@ import {
   Switch,
 } from '@mui/material';
 import { useStore } from '@tanstack/react-form';
-import { isNonEmptyString } from '@tunarr/shared/util';
 import type {
   ChannelStreamMode,
   TranscodeConfig,
@@ -47,6 +46,7 @@ import {
 } from './channelForm.ts';
 import { DecimalField } from './DecimalField.tsx';
 import { MusicOverlaySection } from './MusicOverlaySection.tsx';
+import { WatermarkPreviewImage } from './WatermarkPreviewImage.tsx';
 import { minutesToSeconds, secondsToMinutes } from './watermarkTimeLimit.ts';
 
 const watermarkPositionOptions: readonly {
@@ -134,11 +134,6 @@ export const ChannelStreamingTab = ({
   const aspectRatio = (targetRes.widthPx / targetRes.heightPx).toFixed(2);
   const [safeVerticalPct, safeHorizontalPct] =
     aspectRatio === '1.33' ? [80, 80] : [90, 90];
-  const isRight =
-    watermark.position === 'bottom-right' || watermark.position === 'top-right';
-  const isBottom =
-    watermark.position === 'bottom-left' ||
-    watermark.position === 'bottom-right';
   const fadePeriod = watermark.fadeConfig[0]?.periodMins ?? 0;
   const hasFadeConfig = watermark.fadeConfig[0] !== undefined;
 
@@ -470,25 +465,10 @@ export const ChannelStreamingTab = ({
                     borderRadius: 1,
                   }}
                 >
-                  <Box
-                    component="img"
-                    alt=""
-                    sx={{
-                      position: 'absolute',
-                      width:
-                        watermark.width && !watermark.fixedSize
-                          ? `${watermark.width}%`
-                          : undefined,
-                      opacity: watermark.opacity / 100,
-                      [isBottom ? 'bottom' : 'top']:
-                        `${watermark.verticalMargin}%`,
-                      [isRight ? 'right' : 'left']:
-                        `${watermark.horizontalMargin}%`,
-                    }}
-                    src={
-                      [watermark.url, iconPath].find(isNonEmptyString) ??
-                      `${backendUri}/images/tunarr.png`
-                    }
+                  <WatermarkPreviewImage
+                    watermark={watermark}
+                    iconPath={iconPath}
+                    backendUri={backendUri}
                   />
                   {safeTitleIndicatorVisible && (
                     <Box
@@ -878,6 +858,15 @@ export const ChannelStreamingTab = ({
         routesThroughEtvNext={routesThroughEtvNext}
         overlaysDisabled={!!selectedConfig?.disableChannelOverlay}
         resolution={targetRes}
+        watermarkImage={
+          watermarkActive && !selectedConfig?.disableChannelOverlay ? (
+            <WatermarkPreviewImage
+              watermark={watermark}
+              iconPath={iconPath}
+              backendUri={backendUri}
+            />
+          ) : null
+        }
       />
     </>
   );

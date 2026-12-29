@@ -203,6 +203,7 @@ export const ProgramsIndex: TunarrSearchIndex<ProgramSearchDocument> = {
     'collections.name',
     'audienceRating',
     'criticRating',
+    'artistName',
   ],
   equalityFilterable: ['summary', 'plot', 'tagline'],
   sortable: [
@@ -327,6 +328,7 @@ export type TerminalProgramSearchDocument<
   type: Type;
 
   duration: number;
+  artistName?: string | null;
 
   parent?: ProgramGroupingDenormDocument<
     FindChild<Type, ProgramParentTypeLookup>
@@ -2202,6 +2204,8 @@ export class MeilisearchService implements ISearchService {
       titleReverse: reverseByCodePoints(program.title),
       sortTitle: program.sortTitle,
       type: program.type,
+      artistName:
+        program.type === 'music_video' ? program.artistName : undefined,
       index:
         program.type === 'episode'
           ? program.episodeNumber
