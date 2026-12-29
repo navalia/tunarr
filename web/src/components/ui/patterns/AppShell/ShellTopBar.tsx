@@ -27,6 +27,7 @@ import {
 } from 'react';
 import { radiusPill } from '../../../../themeTokens.ts';
 import TunarrLogo from '../../../TunarrLogo.tsx';
+import { ForkBadge } from './ForkBadge.tsx';
 import { fitTopBar, type TopBarLayout } from './fitTopBar.ts';
 import {
   type ActiveNav,
@@ -202,7 +203,8 @@ const useTopBarLayout = (sectionCount: number, activeIndex?: number) => {
       const next = fitTopBar(
         {
           barWidth: available,
-          logoWidth: logo.offsetWidth,
+          // The fork badge stays when the wordmark drops, so it counts as logo.
+          logoWidth: logo.offsetWidth + widthOf('badge') + 10,
           wordmarkWidth: widthOf('wordmark') + 10,
           sectionWidths: Array.from({ length: sectionCount }, (_, i) =>
             widthOf(`section-${i}`),
@@ -290,6 +292,7 @@ export const ShellTopBar = ({
           <TunarrLogo style={{ width: 40, height: ShellLogoHeight }} />
         </Box>
         {layout.wordmark && <Wordmark />}
+        <ForkBadge />
       </LinkButtonBase>
 
       <Box
@@ -403,6 +406,9 @@ export const ShellTopBar = ({
       >
         <Box data-measure="wordmark" sx={{ flex: 'none' }}>
           <Wordmark />
+        </Box>
+        <Box data-measure="badge" sx={{ flex: 'none' }}>
+          <ForkBadge />
         </Box>
         {sections.map((section, i) => (
           <MeasurePill

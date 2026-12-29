@@ -17,6 +17,7 @@ import {
 import { createLink } from '@tanstack/react-router';
 import { type ReactNode, useId, useState } from 'react';
 import TunarrLogo from '../../../TunarrLogo.tsx';
+import { ForkBadge } from './ForkBadge.tsx';
 import {
   type ActiveNav,
   type ShellNav,
@@ -67,6 +68,7 @@ export const PhoneHeader = ({
         <Box component="span" sx={{ fontSize: 18, fontWeight: 700 }}>
           Tunarr
         </Box>
+        <ForkBadge />
       </LinkButtonBase>
       <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }}>
         <ShellIconButton

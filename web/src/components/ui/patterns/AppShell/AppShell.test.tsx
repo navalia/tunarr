@@ -54,6 +54,16 @@ describe('AppShell', () => {
     vi.unstubAllGlobals();
   });
 
+  test.each(['desktop', 'phone'] as const)(
+    'marks the %s header as the DK fork',
+    async (layout) => {
+      renderShell('/guide', layout);
+
+      const home = await screen.findByRole('link', { name: 'Tunarr home' });
+      expect(within(home).getByText('DK')).toBeInTheDocument();
+    },
+  );
+
   test('renders section tabs inside the sticky header on desktop', async () => {
     renderShell('/settings/ffmpeg', 'desktop');
 
