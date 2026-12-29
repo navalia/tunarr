@@ -7,8 +7,9 @@ import {
 } from '@/components/ui/table/tunarrTable.ts';
 import { getChannelFillerSimulationOptions } from '@/generated/@tanstack/react-query.gen.ts';
 import { useChannelsSuspense } from '@/hooks/useChannels.ts';
+import { useDownload } from '@/hooks/useDownload.ts';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Pause, PlayArrow, Replay } from '@mui/icons-material';
+import { Download, Pause, PlayArrow, Replay } from '@mui/icons-material';
 import { stripFillerWindowTags } from '@tunarr/shared/util';
 import {
   Alert,
@@ -27,7 +28,11 @@ import dayjs from 'dayjs';
 import { sortBy } from 'lodash-es';
 import { useMemo, useState } from 'react';
 import { useInterval } from 'usehooks-ts';
-import { revealedEntries, type SimulationEntry } from './fillerSimulation.ts';
+import {
+  formatSimulationLog,
+  revealedEntries,
+  type SimulationEntry,
+} from './fillerSimulation.ts';
 
 const columnHelper = createAppColumnHelper<SimulationEntry>();
 const TickMs = 200;
@@ -46,6 +51,7 @@ export const FillerSimulatorPage = () => {
   const [clock, setClock] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>('600');
+  const download = useDownload();
 
   const simulation = useQuery({
     ...getChannelFillerSimulationOptions({
@@ -91,6 +97,26 @@ export const FillerSimulatorPage = () => {
     simulation.data ?? [],
     clock,
   );
+
+  const exportLog = () => {
+    if (!run) {
+      return;
+    }
+    const channel = channels.find((c) => c.id === run.channelId);
+    download(
+      formatSimulationLog(
+        {
+          channel: channel ? `${channel.number} - ${channel.name}` : '',
+          from: run.from,
+          hours: run.hours,
+          clockMs: clock,
+        },
+        revealed,
+      ),
+      `filler-simulation-${channel?.number ?? 'channel'}-${dayjs(run.from).format('YYYYMMDD-HHmm')}.md`,
+      'text/markdown',
+    );
+  };
 
   return (
     <Stack spacing={2}>
@@ -168,6 +194,9 @@ export const FillerSimulatorPage = () => {
               }}
             >
               <Trans>Restart</Trans>
+            </Button>
+            <Button startIcon={<Download />} onClick={exportLog}>
+              <Trans>Export Log</Trans>
             </Button>
             <Segmented
               aria-label={t`Speed`}

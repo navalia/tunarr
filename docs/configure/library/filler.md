@@ -131,4 +131,4 @@ Wherever Tunarr lists a dated filler, its dates show in a coloured label (valid,
 
 Priority does not guarantee an airing: the channel needs a flex break or filler slot long enough during the window.
 
-**System > Filler Simulator** plays a channel's timeline from a time you choose, without streaming it or writing play history, so you can check what would air.
+**System > Filler Simulator** plays a channel's timeline from a time you choose, without streaming it or writing play history, so you can check what would air. **Export Log** saves the events shown as a Markdown file.
