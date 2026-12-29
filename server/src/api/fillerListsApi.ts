@@ -13,6 +13,7 @@ import { z } from 'zod/v4';
 import { MaterializeProgramsCommand } from '../commands/MaterializeProgramsCommand.ts';
 import { container } from '../container.ts';
 import { validateStreamSelectionProfileId } from './streamSelectionApi.ts';
+import { FillerSimulator } from '../services/fillers/FillerSimulator.ts';
 import { FillerAssignmentService } from '../services/fillers/FillerAssignmentService.ts';
 import { changesFolderContent } from '../services/fillers/fillerFolders.ts';
 
@@ -22,6 +23,60 @@ const fillerShowIdSchema = z.string().uuid();
 
 // eslint-disable-next-line @typescript-eslint/require-await
 export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
+  fastify.get(
+    '/channels/:id/filler-simulation',
+    {
+      schema: {
+        operationId: 'getChannelFillerSimulation',
+        tags: ['Filler Lists'],
+        params: z.object({ id: z.string().uuid() }),
+        querystring: z.object({
+          from: z.coerce.number().int().positive(),
+          hours: z.coerce.number().int().min(1).max(24),
+        }),
+        response: {
+          200: z.array(
+            z.object({
+              startMs: z.number(),
+              durationMs: z.number(),
+              kind: z.enum([
+                'program',
+                'scheduled',
+                'replaced',
+                'flex',
+                'fallback',
+                'offline',
+                'error',
+              ]),
+              title: z.string().optional(),
+              fillerListName: z.string().optional(),
+              validFrom: z.number().optional(),
+              validUntil: z.number().optional(),
+              expiredTitle: z.string().optional(),
+            }),
+          ),
+          404: z.void(),
+        },
+      },
+    },
+    async (req, res) => {
+      const channel = await req.serverCtx.channelDB.getChannelOrm(
+        req.params.id,
+      );
+      if (isNil(channel)) {
+        return res.status(404).send();
+      }
+      const entries = await container
+        .get<FillerSimulator>(FillerSimulator)
+        .simulate(
+          channel.uuid,
+          req.query.from,
+          req.query.hours * 60 * 60 * 1000,
+        );
+      return res.send(entries);
+    },
+  );
+
   fastify.get(
     '/filler-lists',
     {

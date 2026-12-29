@@ -25,8 +25,12 @@ import {
 import type { IChannelDB } from '../db/interfaces/IChannelDB.ts';
 import type { IFillerListDB } from '../db/interfaces/IFillerListDB.ts';
 import type { IProgramDB } from '../db/interfaces/IProgramDB.ts';
-import { ProgramPlayHistoryDB } from '../db/ProgramPlayHistoryDB.ts';
+import {
+  ProgramPlayHistoryDB,
+  type PlayHistory,
+} from '../db/ProgramPlayHistoryDB.ts';
 import { OneWeekMillis } from '../ffmpeg/builder/constants.ts';
+import { airsAt, pickReplacement } from '../services/fillers/fillerWindow.ts';
 import type { IFillerPicker } from '../services/interfaces/IFillerPicker.ts';
 import { WrappedError } from '../types/errors.ts';
 import { devAssert } from '../util/debug.ts';
@@ -97,7 +101,7 @@ export class StreamProgramCalculator {
     @inject(KEYS.FillerPicker)
     private fillerPicker: IFillerPicker,
     @inject(ProgramPlayHistoryDB)
-    private programPlayHistoryDB: ProgramPlayHistoryDB,
+    private programPlayHistoryDB: PlayHistory,
   ) {}
 
   async getCurrentLineupItem(
@@ -309,6 +313,16 @@ export class StreamProgramCalculator {
     });
   }
 
+  private async findReplacement(
+    fillerListId: string,
+    beginMs: number,
+    maxDurationMs: number,
+  ) {
+    const content = await this.fillerDB.getFillerPrograms(fillerListId);
+    const picked = pickReplacement(content, beginMs, maxDurationMs);
+    return picked && this.programDB.getStreamProgramById(picked.uuid);
+  }
+
   // This code is almost identical to TvGuideService#getCurrentPlayingIndex
   private async getCurrentProgramAndTimeElapsed(
     timestamp: number,
@@ -329,13 +343,14 @@ export class StreamProgramCalculator {
       };
     }
 
-    const { streamDuration, timeElapsed, currentProgramIndex } =
-      calculateStreamDuration(
-        timestamp,
-        channel.startTime,
-        channel.duration,
-        channelLineup,
-      );
+    const current = calculateStreamDuration(
+      timestamp,
+      channel.startTime,
+      channel.duration,
+      channelLineup,
+    );
+    const { timeElapsed, currentProgramIndex } = current;
+    let { streamDuration } = current;
 
     let lineupItem: LineupItem;
     if (inRange(currentProgramIndex, 0, channelLineup.items.length)) {
@@ -351,12 +366,49 @@ export class StreamProgramCalculator {
     switch (lineupItem.type) {
       case 'content': {
         // Defer program lookup
-        const backingItem = await this.programDB.getStreamProgramById(
+        let backingItem = await this.programDB.getStreamProgramById(
           lineupItem.id,
         );
+        let startOffset = lineupItem.startOffsetMs ?? 0;
+        let durationMs = lineupItem.durationMs;
+        let expiredTitle: Maybe<string>;
+
+        if (
+          isNonEmptyString(lineupItem.fillerListId) &&
+          backingItem &&
+          !airsAt(backingItem, timestamp - timeElapsed)
+        ) {
+          expiredTitle = backingItem.title;
+          backingItem = await this.findReplacement(
+            lineupItem.fillerListId,
+            timestamp - timeElapsed,
+            lineupItem.durationMs,
+          );
+          startOffset = 0;
+          // Nothing valid, or a shorter clip that already ended: the rest of
+          // the slot is flex.
+          if (
+            !backingItem ||
+            backingItem.duration - timeElapsed <= STREAM_TAIL_SLACK_MS
+          ) {
+            return {
+              program: {
+                ...createOfflineStreamLineupItem(
+                  lineupItem.durationMs - timeElapsed,
+                  timestamp,
+                ),
+                expiredTitle,
+              },
+              timeElapsed: 0,
+              programIndex: currentProgramIndex,
+            };
+          }
+          durationMs = backingItem.duration;
+          streamDuration = Math.min(streamDuration, durationMs - timeElapsed);
+        }
 
         program = {
-          duration: lineupItem.durationMs,
+          duration: durationMs,
           type: 'offline',
           programBeginMs: timestamp - timeElapsed,
           streamDuration,
@@ -370,7 +422,7 @@ export class StreamProgramCalculator {
           const mediaSourceId =
             backingItem.mediaSourceId ?? REMOTE_MEDIA_SOURCE_ID;
           const baseItem = {
-            duration: lineupItem.durationMs,
+            duration: durationMs,
             program: { ...backingItem, mediaSourceId },
             programBeginMs: timestamp - timeElapsed,
             streamDuration,
@@ -382,14 +434,16 @@ export class StreamProgramCalculator {
               type: 'commercial',
               fillerListId: lineupItem.fillerListId,
               infiniteLoop: backingItem.duration < streamDuration,
-              startOffset: lineupItem.startOffsetMs ?? 0,
+              startOffset,
+              origin: expiredTitle === undefined ? 'scheduled' : 'replaced',
+              expiredTitle,
             } satisfies CommercialStreamLineupItem;
           } else {
             program = {
               ...baseItem,
               type: 'program',
               infiniteLoop: false,
-              startOffset: lineupItem.startOffsetMs ?? 0,
+              startOffset,
               customShowId: lineupItem.customShowId,
             } satisfies ProgramStreamLineupItem;
           }
@@ -478,6 +532,13 @@ export class StreamProgramCalculator {
           allowedIds.has(f.fillerShowUuid),
         );
       }
+
+      fillerPrograms = fillerPrograms.map((list) => ({
+        ...list,
+        fillerContent: list.fillerContent.filter((content) =>
+          airsAt(content, effectiveNow),
+        ),
+      }));
 
       let filler: Nullable<ProgramOrmWithExternalIds> = null;
       let fillerListId: Nullable<string> = null;
@@ -569,6 +630,7 @@ export class StreamProgramCalculator {
           programBeginMs: program.programBeginMs,
           fillerListId: fillerListId,
           infiniteLoop: filler.duration < streamDuration,
+          expiredTitle: program.expiredTitle,
         };
 
         if (isSpecial || !fillerListId) {
@@ -582,6 +644,7 @@ export class StreamProgramCalculator {
           ...base,
           // just add the video, starting at 0, playing the entire duration
           type: 'commercial',
+          origin: 'flex',
           fillerListId,
           infiniteLoop: filler.duration < streamDuration,
         } satisfies CommercialStreamLineupItem;
@@ -599,6 +662,7 @@ export class StreamProgramCalculator {
         duration: streamDuration,
         startOffset: 0,
         programBeginMs: program.programBeginMs,
+        expiredTitle: program.expiredTitle,
       };
     }
 

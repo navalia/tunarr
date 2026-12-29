@@ -106,3 +106,20 @@ as `Ident · Sky Kids`. Assign it to channels like any other list. Its content
 follows the folder, so it cannot be edited by hand. When a folder has no
 playable file left, for example because a disk is not mounted, the list keeps
 its content. Anything outside those three folders is ignored.
+
+## Validity windows
+
+A filler file can carry the period it may air in, in its name:
+
+```
+Endgame [from 2027-01-01 00.00] [until 2027-01-02 15.00].mp4
+```
+
+Both tags are optional. Times are in the server's time zone. Only files of local libraries carry them.
+
+Tunarr checks the window when the filler is about to start:
+
+- A head, pre-roll, post-roll or tail filler outside its window is replaced by the longest valid one of the same list that fits. Filler cooldowns are not considered for the replacement. Time left over, or a slot with no valid filler, becomes flex.
+- Flex never picks a filler outside its window.
+
+**System > Filler Simulator** plays a channel's timeline from a time you choose, without streaming it or writing play history, so you can check what would air.

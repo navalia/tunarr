@@ -1,3 +1,4 @@
+import type { ProgramPlayHistoryOrm } from './schema/ProgramPlayHistory.ts';
 import { KEYS } from '@/types/inject.js';
 import { isNonEmptyString } from '@tunarr/shared/util';
 import { and, eq, gt, gte, lt, lte } from 'drizzle-orm';
@@ -7,6 +8,24 @@ import type { OpenDateTimeRange } from '../types/OpenDateTimeRange.ts';
 import type { NewProgramPlayHistoryDrizzle } from './schema/ProgramPlayHistory.ts';
 import { ProgramPlayHistory } from './schema/ProgramPlayHistory.ts';
 import type { DrizzleDBAccess } from './schema/index.ts';
+
+/** What picking and recording fillers needs from the play history. */
+export type PlayHistory = {
+  getFillerHistory(
+    channelId: string,
+    range?: OpenDateTimeRange,
+  ): Promise<
+    Pick<ProgramPlayHistoryOrm, 'programUuid' | 'fillerListId' | 'playedAt'>[]
+  >;
+  isProgramCurrentlyPlaying(
+    channelId: string,
+    programId: string,
+    timestamp: number,
+  ): Promise<boolean>;
+  create(
+    entry: Parameters<ProgramPlayHistoryDB['create']>[0],
+  ): Promise<unknown>;
+};
 
 @injectable()
 export class ProgramPlayHistoryDB {

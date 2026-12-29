@@ -8215,6 +8215,43 @@ export type SyncCustomShowResponses = {
 
 export type SyncCustomShowResponse = SyncCustomShowResponses[keyof SyncCustomShowResponses];
 
+export type GetChannelFillerSimulationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query: {
+        from: number;
+        hours: number;
+    };
+    url: '/api/channels/{id}/filler-simulation';
+};
+
+export type GetChannelFillerSimulationErrors = {
+    /**
+     * Default Response
+     */
+    404: unknown;
+};
+
+export type GetChannelFillerSimulationResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<{
+        startMs: number;
+        durationMs: number;
+        kind: 'program' | 'scheduled' | 'replaced' | 'flex' | 'fallback' | 'offline' | 'error';
+        title?: string;
+        fillerListName?: string;
+        validFrom?: number;
+        validUntil?: number;
+        expiredTitle?: string;
+    }>;
+};
+
+export type GetChannelFillerSimulationResponse = GetChannelFillerSimulationResponses[keyof GetChannelFillerSimulationResponses];
+
 export type GetApiFillerListsData = {
     body?: never;
     path?: never;

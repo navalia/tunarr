@@ -22,6 +22,7 @@ import { Route as ChannelsIndexRouteImport } from './routes/channels_/index';
 import { Route as SystemTroubleshootRouteImport } from './routes/system/troubleshoot';
 import { Route as SystemTasksRouteImport } from './routes/system/tasks';
 import { Route as SystemLogsRouteImport } from './routes/system/logs';
+import { Route as SystemFillerSimulatorRouteImport } from './routes/system/filler-simulator';
 import { Route as SystemDebugRouteImport } from './routes/system/debug';
 import { Route as SettingsXmltvRouteImport } from './routes/settings/xmltv';
 import { Route as SettingsSourcesRouteImport } from './routes/settings/sources';
@@ -138,6 +139,11 @@ const SystemTasksRoute = SystemTasksRouteImport.update({
 const SystemLogsRoute = SystemLogsRouteImport.update({
   id: '/logs',
   path: '/logs',
+  getParentRoute: () => SystemRoute,
+} as any);
+const SystemFillerSimulatorRoute = SystemFillerSimulatorRouteImport.update({
+  id: '/filler-simulator',
+  path: '/filler-simulator',
   getParentRoute: () => SystemRoute,
 } as any);
 const SystemDebugRoute = SystemDebugRouteImport.update({
@@ -450,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/settings/sources': typeof SettingsSourcesRoute;
   '/settings/xmltv': typeof SettingsXmltvRoute;
   '/system/debug': typeof SystemDebugRoute;
+  '/system/filler-simulator': typeof SystemFillerSimulatorRoute;
   '/system/logs': typeof SystemLogsRoute;
   '/system/tasks': typeof SystemTasksRoute;
   '/system/troubleshoot': typeof SystemTroubleshootRoute;
@@ -515,6 +522,7 @@ export interface FileRoutesByTo {
   '/settings/sources': typeof SettingsSourcesRoute;
   '/settings/xmltv': typeof SettingsXmltvRoute;
   '/system/debug': typeof SystemDebugRoute;
+  '/system/filler-simulator': typeof SystemFillerSimulatorRoute;
   '/system/logs': typeof SystemLogsRoute;
   '/system/tasks': typeof SystemTasksRoute;
   '/system/troubleshoot': typeof SystemTroubleshootRoute;
@@ -581,6 +589,7 @@ export interface FileRoutesById {
   '/settings/sources': typeof SettingsSourcesRoute;
   '/settings/xmltv': typeof SettingsXmltvRoute;
   '/system/debug': typeof SystemDebugRoute;
+  '/system/filler-simulator': typeof SystemFillerSimulatorRoute;
   '/system/logs': typeof SystemLogsRoute;
   '/system/tasks': typeof SystemTasksRoute;
   '/system/troubleshoot': typeof SystemTroubleshootRoute;
@@ -650,6 +659,7 @@ export interface FileRouteTypes {
     | '/settings/sources'
     | '/settings/xmltv'
     | '/system/debug'
+    | '/system/filler-simulator'
     | '/system/logs'
     | '/system/tasks'
     | '/system/troubleshoot'
@@ -715,6 +725,7 @@ export interface FileRouteTypes {
     | '/settings/sources'
     | '/settings/xmltv'
     | '/system/debug'
+    | '/system/filler-simulator'
     | '/system/logs'
     | '/system/tasks'
     | '/system/troubleshoot'
@@ -780,6 +791,7 @@ export interface FileRouteTypes {
     | '/settings/sources'
     | '/settings/xmltv'
     | '/system/debug'
+    | '/system/filler-simulator'
     | '/system/logs'
     | '/system/tasks'
     | '/system/troubleshoot'
@@ -953,6 +965,13 @@ declare module '@tanstack/react-router' {
       path: '/logs';
       fullPath: '/system/logs';
       preLoaderRoute: typeof SystemLogsRouteImport;
+      parentRoute: typeof SystemRoute;
+    };
+    '/system/filler-simulator': {
+      id: '/system/filler-simulator';
+      path: '/filler-simulator';
+      fullPath: '/system/filler-simulator';
+      preLoaderRoute: typeof SystemFillerSimulatorRouteImport;
       parentRoute: typeof SystemRoute;
     };
     '/system/debug': {
@@ -1352,6 +1371,7 @@ const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
 
 interface SystemRouteChildren {
   SystemDebugRoute: typeof SystemDebugRoute;
+  SystemFillerSimulatorRoute: typeof SystemFillerSimulatorRoute;
   SystemLogsRoute: typeof SystemLogsRoute;
   SystemTasksRoute: typeof SystemTasksRoute;
   SystemTroubleshootRoute: typeof SystemTroubleshootRoute;
@@ -1360,6 +1380,7 @@ interface SystemRouteChildren {
 
 const SystemRouteChildren: SystemRouteChildren = {
   SystemDebugRoute: SystemDebugRoute,
+  SystemFillerSimulatorRoute: SystemFillerSimulatorRoute,
   SystemLogsRoute: SystemLogsRoute,
   SystemTasksRoute: SystemTasksRoute,
   SystemTroubleshootRoute: SystemTroubleshootRoute,

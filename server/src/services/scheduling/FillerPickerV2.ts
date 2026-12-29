@@ -2,7 +2,10 @@ import constants from '@tunarr/shared/constants';
 import dayjs from 'dayjs';
 import { inject, injectable } from 'inversify';
 import { groupBy, isEmpty, maxBy, sumBy } from 'lodash-es';
-import { ProgramPlayHistoryDB } from '../../db/ProgramPlayHistoryDB.ts';
+import {
+  ProgramPlayHistoryDB,
+  type PlayHistory,
+} from '../../db/ProgramPlayHistoryDB.ts';
 import type { ChannelOrm } from '../../db/schema/Channel.ts';
 import type {
   ChannelFillerShowWithContent,
@@ -44,7 +47,7 @@ export class FillerPickerV2 implements IFillerPicker {
 
   constructor(
     @inject(ProgramPlayHistoryDB)
-    private programPlayHistoryDB: ProgramPlayHistoryDB,
+    private programPlayHistoryDB: PlayHistory,
   ) {}
 
   async pickFiller(

@@ -128,6 +128,11 @@ export const useShellNav = (): ShellNav => {
             { id: 'logs', label: t`Logs`, to: '/system/logs' },
             { id: 'debug', label: t`Debug`, to: '/system/debug' },
             {
+              id: 'filler-simulator',
+              label: t`Filler Simulator`,
+              to: '/system/filler-simulator',
+            },
+            {
               id: 'troubleshoot',
               label: t`Troubleshoot`,
               to: '/system/troubleshoot',

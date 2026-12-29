@@ -22,6 +22,8 @@ type BaseStreamLineupItem = {
   startOffset?: number;
   programBeginMs: number;
   duration: number;
+  // Title of a filler dropped for being outside its window
+  expiredTitle?: string;
 };
 
 export type StreamLineupProgram = MarkNotNilable<
@@ -119,6 +121,7 @@ type BaseContentBackedStreamLineupItem = BaseStreamLineupItem & {
 export type CommercialStreamLineupItem = BaseContentBackedStreamLineupItem & {
   type: 'commercial';
   fillerListId: string;
+  origin?: 'scheduled' | 'replaced' | 'flex';
 };
 
 export type FallbackStreamLineupItem = BaseContentBackedStreamLineupItem & {

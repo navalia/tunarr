@@ -41,6 +41,7 @@ import { JellyfinMediaSourceTvShowScanner } from './scanner/JellyfinMediaSourceT
 import { LocalMovieScanner } from './scanner/LocalMovieScanner.ts';
 import { LocalMusicScanner } from './scanner/LocalMusicScanner.ts';
 import { LocalMusicVideoScanner } from './scanner/LocalMusicVideoScanner.ts';
+import { FillerSimulator } from './fillers/FillerSimulator.ts';
 import { FillerLibrarySyncService } from './fillers/FillerLibrarySyncService.ts';
 import { LocalFillerScanner } from './scanner/LocalFillerScanner.ts';
 import { LocalOtherVideoScanner } from './scanner/LocalOtherVideoScanner.ts';
@@ -233,6 +234,7 @@ export const ServicesModule = new ContainerModule(({ bind }) => {
   );
 
   bind(FillerLibrarySyncService).toSelf().inSingletonScope();
+  bind(FillerSimulator).toSelf().inSingletonScope();
   bind(MediaSourceProgressService).toSelf().inSingletonScope();
   bind(EmptyTrashService).toSelf().inSingletonScope();
   bind(MediaSourceScanCoordinator).toSelf().inSingletonScope();

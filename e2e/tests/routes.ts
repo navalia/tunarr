@@ -58,6 +58,7 @@ export const ROUTES: Record<string, RouteTarget> = {
   '/system': () => ['/system'],
   '/system/': () => ['/system/'],
   '/system/debug': () => ['/system/debug'],
+  '/system/filler-simulator': () => ['/system/filler-simulator'],
   '/system/logs': () => ['/system/logs'],
   '/system/tasks': () => ['/system/tasks'],
   '/system/troubleshoot': () => ['/system/troubleshoot'],
