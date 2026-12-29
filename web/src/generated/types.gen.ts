@@ -8241,7 +8241,7 @@ export type GetChannelFillerSimulationResponses = {
     200: Array<{
         startMs: number;
         durationMs: number;
-        kind: 'program' | 'scheduled' | 'replaced' | 'flex' | 'fallback' | 'offline' | 'error';
+        kind: 'program' | 'scheduled' | 'replaced' | 'priority' | 'flex' | 'fallback' | 'offline' | 'error';
         title?: string;
         fillerListName?: string;
         validFrom?: number;

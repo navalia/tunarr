@@ -121,7 +121,7 @@ type BaseContentBackedStreamLineupItem = BaseStreamLineupItem & {
 export type CommercialStreamLineupItem = BaseContentBackedStreamLineupItem & {
   type: 'commercial';
   fillerListId: string;
-  origin?: 'scheduled' | 'replaced' | 'flex';
+  origin?: 'scheduled' | 'replaced' | 'priority' | 'flex';
 };
 
 export type FallbackStreamLineupItem = BaseContentBackedStreamLineupItem & {

@@ -219,6 +219,8 @@ describe('StreamProgramCalculator', () => {
       Promise.resolve(undefined),
     );
 
+    when(fillerDB.getFillerPrograms(fillerListId)).thenResolve([]);
+
     const calc = new StreamProgramCalculator(
       instance(fillerDB),
       instance(channelDB),
@@ -336,6 +338,8 @@ describe('StreamProgramCalculator', () => {
     when(playHistoryDB.create(anything())).thenReturn(
       Promise.resolve(undefined),
     );
+
+    when(fillerDB.getFillerPrograms(fillerListId)).thenResolve([]);
 
     const calc = new StreamProgramCalculator(
       instance(fillerDB),

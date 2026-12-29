@@ -20,7 +20,22 @@ import { StreamProgramCalculator } from './StreamProgramCalculator.ts';
 const Slot = 30_000;
 
 /** A 30s pre-roll slot holding an expired clip, asked for `elapsed` in. */
-async function playExpired(replacementMs: number | undefined, elapsed: number) {
+function playExpired(replacementMs: number | undefined, elapsed: number) {
+  return playSlot(
+    'Old [until 2027-01-01 00.00]',
+    'New',
+    replacementMs,
+    elapsed,
+  );
+}
+
+/** A 30s pre-roll slot, with at most one other clip in its list. */
+async function playSlot(
+  scheduledName: string,
+  otherName: string,
+  replacementMs: number | undefined,
+  elapsed: number,
+) {
   const fillerDB = mock<IFillerListDB>();
   const channelDB = mock<IChannelDB>();
   const programDB = mock<IProgramDB>();
@@ -36,9 +51,9 @@ async function playExpired(replacementMs: number | undefined, elapsed: number) {
     duration,
     mediaSourceId,
   });
-  const expired = clip('Old [until 2027-01-01 00.00]', Slot);
+  const expired = clip(scheduledName, Slot);
   const replacement =
-    replacementMs === undefined ? undefined : clip('New', replacementMs);
+    replacementMs === undefined ? undefined : clip(otherName, replacementMs);
 
   for (const program of [expired, replacement]) {
     if (program) {
@@ -75,6 +90,9 @@ async function playExpired(replacementMs: number | undefined, elapsed: number) {
     undefined as never,
   );
 
+  const history = mock<ProgramPlayHistoryDB>();
+  when(history.getFillerHistory(anything(), anything())).thenResolve([]);
+
   const picker = mock<IFillerPicker>();
   when(
     picker.pickFiller(
@@ -91,7 +109,7 @@ async function playExpired(replacementMs: number | undefined, elapsed: number) {
     instance(channelDB),
     instance(programDB),
     instance(picker),
-    instance(mock<ProgramPlayHistoryDB>()),
+    instance(history),
   );
 
   const result = await calculator.getCurrentLineupItem({
@@ -127,6 +145,16 @@ describe('StreamProgramCalculator filler windows', () => {
       type: 'offline',
       streamDuration: Slot,
       expiredTitle: 'Old [until 2027-01-01 00.00]',
+    });
+  });
+
+  test('puts a dated filler in place of an undated one', async () => {
+    expect(
+      await playSlot('Plain', 'New [until 2027-02-01 00.00]', 30_000, 0),
+    ).toMatchObject({
+      type: 'commercial',
+      origin: 'priority',
+      program: { title: 'New [until 2027-02-01 00.00]' },
     });
   });
 });

@@ -122,4 +122,11 @@ Tunarr checks the window when the filler is about to start:
 - A head, pre-roll, post-roll or tail filler outside its window is replaced by the longest valid one of the same list that fits. Filler cooldowns are not considered for the replacement. Time left over, or a slot with no valid filler, becomes flex.
 - Flex never picks a filler outside its window.
 
+A dated filler inside its window goes ahead of the undated ones, as long as it fits and both its own cooldown and its list's have passed. Among several, the least recently played airs.
+
+- In a head, pre-roll, post-roll or tail, it replaces an undated filler of the same list, if it is no longer than that filler's slot.
+- In a flex break, across all the channel's flex lists, it takes the first and the last place. The last one is reserved, so anything else in the break ends before it, and time nothing fills shows the channel fallback.
+
+Priority does not guarantee an airing: the channel needs a flex break or filler slot long enough during the window.
+
 **System > Filler Simulator** plays a channel's timeline from a time you choose, without streaming it or writing play history, so you can check what would air.

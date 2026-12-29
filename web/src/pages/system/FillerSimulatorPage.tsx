@@ -207,6 +207,7 @@ const SimulationTable = ({ entries, onAirStartMs }: SimulationTableProps) => {
       program: t`Program`,
       scheduled: t`Scheduled filler`,
       replaced: t`Replaced filler`,
+      priority: t`Priority filler`,
       flex: t`Flex filler`,
       fallback: t`Fallback`,
       offline: t`Offline`,

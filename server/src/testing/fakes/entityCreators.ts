@@ -55,6 +55,7 @@ export function createFakeProgram(
     uuid: faker.string.uuid(), // programId2,
     duration: faker.number.int({ min: 1 }), //lineup[1].durationMs,
     year: faker.date.past().getFullYear(),
+    externalKey: faker.string.alphanumeric(),
     title: faker.music.songName(),
     externalIds: [createFakeMultiExternalId()],
     type: faker.helpers.arrayElement(ProgramTypes),
@@ -71,6 +72,7 @@ export function createFakeProgramOrm(
     uuid: uuid, // programId2,
     duration: faker.number.int({ min: 1 }), //lineup[1].durationMs,
     year: faker.date.past().getFullYear(),
+    externalKey: faker.string.alphanumeric(),
     title: faker.music.songName(),
     externalIds: [
       {

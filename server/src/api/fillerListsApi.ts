@@ -43,6 +43,7 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
                 'program',
                 'scheduled',
                 'replaced',
+                'priority',
                 'flex',
                 'fallback',
                 'offline',

@@ -15,6 +15,7 @@ export type SimulationKind =
   | 'program'
   | 'scheduled'
   | 'replaced'
+  | 'priority'
   | 'flex'
   | 'fallback'
   | 'offline'

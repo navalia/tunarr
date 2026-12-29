@@ -1,6 +1,9 @@
 import { ProgramSourceType } from '@/db/schema/base.js';
 import type { ChannelOrm } from '@/db/schema/Channel.js';
-import type { ProgramOrmWithExternalIds } from '@/db/schema/derivedTypes.js';
+import type {
+  ChannelFillerShowWithContent,
+  ProgramOrmWithExternalIds,
+} from '@/db/schema/derivedTypes.js';
 import { KEYS } from '@/types/inject.js';
 import { Result } from '@/types/result.js';
 import type { Maybe, Nullable } from '@/types/util.js';
@@ -14,6 +17,7 @@ import type { Lineup, LineupItem } from '../db/derived_types/Lineup.ts';
 import type {
   CommercialStreamLineupItem,
   FallbackStreamLineupItem,
+  OfflineStreamLineupItem,
   ProgramStreamLineupItem,
   StreamLineupItem,
 } from '../db/derived_types/StreamLineup.ts';
@@ -30,8 +34,20 @@ import {
   type PlayHistory,
 } from '../db/ProgramPlayHistoryDB.ts';
 import { OneWeekMillis } from '../ffmpeg/builder/constants.ts';
-import { airsAt, pickReplacement } from '../services/fillers/fillerWindow.ts';
-import type { IFillerPicker } from '../services/interfaces/IFillerPicker.ts';
+import {
+  pickPriority,
+  type PriorityCandidate,
+} from '../services/fillers/fillerPriority.ts';
+import {
+  airsAt,
+  hasWindow,
+  pickReplacement,
+} from '../services/fillers/fillerWindow.ts';
+import {
+  DefaultFillerCooldownMillis,
+  type IFillerPicker,
+} from '../services/interfaces/IFillerPicker.ts';
+import { OpenDateTimeRange } from '../types/OpenDateTimeRange.ts';
 import { WrappedError } from '../types/errors.ts';
 import { devAssert } from '../util/debug.ts';
 import { isNonEmptyString } from '../util/index.js';
@@ -41,6 +57,9 @@ import { wereThereTooManyAttempts } from './StreamThrottler.js';
 // so ffmpeg never spins up for under a second of content. This is separate
 // from constants.SLACK, which pads schedules and filler.
 const STREAM_TAIL_SLACK_MS = 999;
+
+// How far back to look when ranking dated fillers by their last play
+const PriorityHistoryMs = OneWeekMillis;
 
 // Figure out this type later...
 export type ProgramAndTimeElapsed = {
@@ -52,6 +71,8 @@ export type ProgramAndTimeElapsed = {
 // Taking advantage of structural typing for transition
 // to Kysely querying...
 type MinimalChannelDetails = {
+  uuid: string;
+  fillerRepeatCooldown: number | null;
   startTime: number;
   duration: number;
 };
@@ -313,14 +334,151 @@ export class StreamProgramCalculator {
     });
   }
 
-  private async findReplacement(
+  /**
+   * What airs in a filler slot in place of the scheduled item: a dated filler
+   * of the same list if one is due, or else, when the scheduled one is outside
+   * its window, any other that fits.
+   */
+  private async findSubstitute(
+    channel: MinimalChannelDetails,
     fillerListId: string,
     beginMs: number,
     maxDurationMs: number,
+    expired: boolean,
   ) {
     const content = await this.fillerDB.getFillerPrograms(fillerListId);
-    const picked = pickReplacement(content, beginMs, maxDurationMs);
-    return picked && this.programDB.getStreamProgramById(picked.uuid);
+
+    if (content.some(hasWindow)) {
+      const assigned = await this.fillerDB.getFillersFromChannel(channel.uuid);
+      const list = assigned.find((f) => f.fillerShowUuid === fillerListId);
+      const listCooldownMs = (list?.cooldown ?? 0) * 1000;
+      const repeatCooldownMs =
+        channel.fillerRepeatCooldown ?? DefaultFillerCooldownMillis;
+      const plays = await this.fillerPlays(
+        channel.uuid,
+        beginMs,
+        Math.max(repeatCooldownMs, listCooldownMs),
+      );
+      const priority = pickPriority(
+        content.map((program) => ({ program, fillerListId, listCooldownMs })),
+        {
+          // Plays since this item began must not change the answer, so that
+          // tuning in again mid-item gets the same clip.
+          plays: plays.filter((play) => play.playedAt.getTime() < beginMs),
+          repeatCooldownMs,
+          maxDurationMs,
+          airTimeOf: () => beginMs,
+          seedMs: beginMs,
+        },
+      );
+      if (priority) {
+        return {
+          programId: priority.program.uuid,
+          origin: 'priority' as const,
+        };
+      }
+    }
+
+    const picked = expired
+      ? pickReplacement(content, beginMs, maxDurationMs)
+      : undefined;
+    return picked && { programId: picked.uuid, origin: 'replaced' as const };
+  }
+
+  private fillerPlays(channelId: string, nowMs: number, cooldownMs: number) {
+    const from = nowMs - Math.max(PriorityHistoryMs, cooldownMs);
+    return this.programPlayHistoryDB.getFillerHistory(
+      channelId,
+      OpenDateTimeRange.create(dayjs(from), undefined) ?? undefined,
+    );
+  }
+
+  /**
+   * Gives dated fillers the first and last places of a flex break. The last
+   * place is reserved: picks before it only get the time ahead of it.
+   */
+  private async planFlex(
+    channel: ChannelOrm,
+    lists: ChannelFillerShowWithContent[],
+    flex: OfflineStreamLineupItem,
+    remainingMs: number,
+    nowMs: number,
+  ) {
+    const fillerConfig = flex.fillerConfig;
+    const candidates: PriorityCandidate<ProgramOrmWithExternalIds>[] =
+      lists.flatMap((list) => {
+        const override =
+          fillerConfig?.fillerListCooldownOverrides?.[list.fillerShowUuid];
+        return list.fillerContent.filter(hasWindow).map((program) => ({
+          program,
+          fillerListId: list.fillerShowUuid,
+          listCooldownMs: (override ?? list.cooldown) * 1000,
+        }));
+      });
+
+    if (candidates.length === 0) {
+      return { lists, streamDuration: remainingMs };
+    }
+
+    const repeatCooldownMs =
+      fillerConfig?.fillerRepeatCooldownMs ??
+      channel.fillerRepeatCooldown ??
+      DefaultFillerCooldownMillis;
+    const plays = await this.fillerPlays(
+      channel.uuid,
+      nowMs,
+      Math.max(
+        repeatCooldownMs,
+        ...candidates.map((candidate) => candidate.listCooldownMs),
+      ),
+    );
+    const request = { plays, repeatCooldownMs, seedMs: nowMs };
+
+    const isFirst = !plays.some(
+      (play) => play.playedAt.getTime() >= flex.programBeginMs,
+    );
+    if (isFirst) {
+      const first = pickPriority(candidates, {
+        ...request,
+        maxDurationMs: remainingMs,
+        airTimeOf: () => nowMs,
+      });
+      if (first) {
+        return { priority: first, lists, streamDuration: remainingMs };
+      }
+    }
+
+    const last = pickPriority(candidates, {
+      ...request,
+      maxDurationMs: remainingMs + STREAM_TAIL_SLACK_MS,
+      airTimeOf: (program) =>
+        nowMs + Math.max(0, remainingMs - program.duration),
+    });
+    if (!last) {
+      return { lists, streamDuration: remainingMs };
+    }
+
+    const gapMs = remainingMs - last.program.duration;
+    if (gapMs <= STREAM_TAIL_SLACK_MS) {
+      return { priority: last, lists, streamDuration: remainingMs };
+    }
+
+    // Nothing picked now may put the reserved filler back on cooldown.
+    return {
+      lists: lists
+        .filter(
+          (list) =>
+            list.fillerShowUuid !== last.fillerListId ||
+            gapMs >= last.listCooldownMs,
+        )
+        .map((list) => ({
+          ...list,
+          fillerContent: list.fillerContent.filter(
+            (program) => program.uuid !== last.program.uuid,
+          ),
+        })),
+      streamDuration: gapMs,
+    };
   }
 
   // This code is almost identical to TvGuideService#getCurrentPlayingIndex
@@ -372,18 +530,33 @@ export class StreamProgramCalculator {
         let startOffset = lineupItem.startOffsetMs ?? 0;
         let durationMs = lineupItem.durationMs;
         let expiredTitle: Maybe<string>;
+        let origin: CommercialStreamLineupItem['origin'] = 'scheduled';
 
-        if (
-          isNonEmptyString(lineupItem.fillerListId) &&
+        const { fillerListId } = lineupItem;
+        const beginMs = timestamp - timeElapsed;
+        const expired =
+          isNonEmptyString(fillerListId) &&
+          backingItem !== undefined &&
+          !airsAt(backingItem, beginMs);
+        const substitute =
+          isNonEmptyString(fillerListId) &&
           backingItem &&
-          !airsAt(backingItem, timestamp - timeElapsed)
-        ) {
-          expiredTitle = backingItem.title;
-          backingItem = await this.findReplacement(
-            lineupItem.fillerListId,
-            timestamp - timeElapsed,
-            lineupItem.durationMs,
-          );
+          (expired || !hasWindow(backingItem))
+            ? await this.findSubstitute(
+                channel,
+                fillerListId,
+                beginMs,
+                lineupItem.durationMs,
+                expired,
+              )
+            : undefined;
+
+        if (expired || substitute) {
+          expiredTitle = expired ? backingItem?.title : undefined;
+          origin = substitute?.origin;
+          backingItem =
+            substitute &&
+            (await this.programDB.getStreamProgramById(substitute.programId));
           startOffset = 0;
           // Nothing valid, or a shorter clip that already ended: the rest of
           // the slot is flex.
@@ -435,7 +608,7 @@ export class StreamProgramCalculator {
               fillerListId: lineupItem.fillerListId,
               infiniteLoop: backingItem.duration < streamDuration,
               startOffset,
-              origin: expiredTitle === undefined ? 'scheduled' : 'replaced',
+              origin,
               expiredTitle,
             } satisfies CommercialStreamLineupItem;
           } else {
@@ -552,28 +725,42 @@ export class StreamProgramCalculator {
         fallbackProgram = channelFallback;
       }
 
-      // Pick a random filler, too
-      const randomResult = await this.fillerPicker.pickFiller(
+      const plan = await this.planFlex(
         channel,
         fillerPrograms,
+        program,
         streamDuration,
         effectiveNow,
-        fillerConfig
-          ? {
-              fillerRepeatCooldownOverrideMs:
-                fillerConfig.fillerRepeatCooldownMs,
-              fillerListCooldownOverrides:
-                fillerConfig.fillerListCooldownOverrides,
-            }
-          : undefined,
       );
-      this.logger.trace('Got filler picker result: %O', randomResult);
-      filler = randomResult.filler;
-      fillerListId = randomResult.fillerListId;
+      streamDuration = plan.streamDuration;
 
-      // Cap the filler at remaining time
-      if (isNil(filler) && streamDuration > randomResult.minimumWait) {
-        streamDuration = randomResult.minimumWait;
+      if (plan.priority) {
+        filler = plan.priority.program;
+        fillerListId = plan.priority.fillerListId;
+      } else {
+        // Pick a random filler, too
+        const randomResult = await this.fillerPicker.pickFiller(
+          channel,
+          plan.lists,
+          streamDuration,
+          effectiveNow,
+          fillerConfig
+            ? {
+                fillerRepeatCooldownOverrideMs:
+                  fillerConfig.fillerRepeatCooldownMs,
+                fillerListCooldownOverrides:
+                  fillerConfig.fillerListCooldownOverrides,
+              }
+            : undefined,
+        );
+        this.logger.trace('Got filler picker result: %O', randomResult);
+        filler = randomResult.filler;
+        fillerListId = randomResult.fillerListId;
+
+        // Cap the filler at remaining time
+        if (isNil(filler) && streamDuration > randomResult.minimumWait) {
+          streamDuration = randomResult.minimumWait;
+        }
       }
 
       // If we could not find a configured filler program, try to use the
@@ -644,7 +831,7 @@ export class StreamProgramCalculator {
           ...base,
           // just add the video, starting at 0, playing the entire duration
           type: 'commercial',
-          origin: 'flex',
+          origin: plan.priority ? 'priority' : 'flex',
           fillerListId,
           infiniteLoop: filler.duration < streamDuration,
         } satisfies CommercialStreamLineupItem;

@@ -1,6 +1,6 @@
 # Filler validity windows
 
-> **Status (12/29/2026):** implemented, not committed. Web build, typecheck and lint pass; tests written, not run; not tried on a real server.
+> **Status (12/29/2026):** windows committed; priority for dated fillers implemented, not committed. Web build, typecheck and lint pass; tests written, not run; not tried on a real server.
 
 ## Goal
 
@@ -26,3 +26,7 @@ A filler whose file name carries a date window is only aired inside it.
 
 - Flex picks are random, so a simulation is one plausible run, not a forecast.
 - Only local files have a readable path to carry the tags.
+
+## Priority
+
+A dated filler inside its window, off both cooldowns, goes ahead of undated ones (least recently played first): in place of an undated head, pre, post or tail filler of the same list, and as the first and last pick of a flex break, where the last place is reserved.
