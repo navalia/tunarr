@@ -42,7 +42,8 @@ function setupDb() {
       watermark TEXT,
       subtitles_enabled INTEGER DEFAULT 0,
       use_etv_next INTEGER DEFAULT 0,
-      stream_selection_profile_id TEXT
+      stream_selection_profile_id TEXT,
+      music_overlay TEXT
     );
 
     CREATE TABLE program (
