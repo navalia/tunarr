@@ -26,7 +26,25 @@ export const BaseProgramSchema = z.object({
   icon: z.string().optional(),
 });
 
+// The filler positions playback picks a clip for, in the order they air in a
+// break.
+export const BreakPositionSchema = z.enum(['post', 'tail', 'head', 'pre']);
+
+export type BreakPosition = z.infer<typeof BreakPositionSchema>;
+
+export const BreakPositionsSchema = z.object({
+  post: z.array(z.uuid()).optional(),
+  tail: z.array(z.uuid()).optional(),
+  head: z.array(z.uuid()).optional(),
+  pre: z.array(z.uuid()).optional(),
+});
+
+export type BreakPositions = z.infer<typeof BreakPositionsSchema>;
+
 export const OfflineFillerConfigSchema = z.object({
+  // Set on time a slot reserves for a clip chosen when it airs: the lists each
+  // position draws from.
+  positions: BreakPositionsSchema.optional(),
   fillerListIds: z.array(z.string().uuid()).optional(),
   fillerRepeatCooldownMs: z.number().nonnegative().optional(),
   fillerListCooldownOverrides: z

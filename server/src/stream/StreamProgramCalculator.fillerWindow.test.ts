@@ -36,7 +36,6 @@ async function playSlot(
   replacementMs: number | undefined,
   elapsed: number,
   alreadyPlayed?: { name: string; duration: number },
-  after: LineupItem = { type: 'offline', durationMs: Slot },
 ) {
   const fillerDB = mock<IFillerListDB>();
   const channelDB = mock<IChannelDB>();
@@ -76,7 +75,7 @@ async function playSlot(
 
   const lineup: LineupItem[] = [
     { type: 'content', id: expired.uuid, durationMs: Slot, fillerListId },
-    after,
+    { type: 'offline', durationMs: Slot },
   ];
   when(channelDB.getChannelOrm(1)).thenResolve(
     createChannelOrm({
@@ -176,45 +175,11 @@ describe('StreamProgramCalculator filler windows', () => {
   // Lineup times carry fractions of a millisecond, history dates do not: the
   // play that started the slot then reads as earlier than the slot itself.
   test('keeps the same substitute when tuning in again mid-slot', async () => {
-    const lineupItem = await playSlot(
-      'Plain',
-      'Long [until 2027-02-01 00.00]',
-      30_000,
-      13_000.5,
-      { name: 'Short [until 2027-02-01 00.00]', duration: 13_000 },
-    );
+    const lineupItem = await playSlot('Plain', 'Unused', undefined, 13_000.5, {
+      name: 'Short [until 2027-02-01 00.00]',
+      duration: 13_000,
+    });
 
     expect(lineupItem).toMatchObject({ type: 'offline' });
-  });
-
-  const program: LineupItem = {
-    type: 'content',
-    id: 'film',
-    durationMs: Slot,
-  };
-  const beforeProgram = (elapsed: number) =>
-    playSlot(
-      'Old [until 2027-01-01 00.00]',
-      'New',
-      20_000,
-      elapsed,
-      undefined,
-      program,
-    );
-
-  test('starts with flex when a shorter substitute leads into a program', async () => {
-    expect(await beforeProgram(4_000)).toMatchObject({
-      type: 'offline',
-      streamDuration: 6_000,
-    });
-  });
-
-  test('ends a shorter substitute together with its slot', async () => {
-    expect(await beforeProgram(12_000)).toMatchObject({
-      type: 'commercial',
-      program: { title: 'New' },
-      startOffset: 2_000,
-      streamDuration: 18_000,
-    });
   });
 });

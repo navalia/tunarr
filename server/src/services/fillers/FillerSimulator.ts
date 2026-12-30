@@ -1,3 +1,4 @@
+import type { BreakPosition } from '@tunarr/types/schemas';
 import { inject, injectable } from 'inversify';
 import type { IChannelDB } from '../../db/interfaces/IChannelDB.ts';
 import type { IFillerListDB } from '../../db/interfaces/IFillerListDB.ts';
@@ -17,6 +18,7 @@ export type SimulationKind =
   | 'replaced'
   | 'priority'
   | 'flex'
+  | BreakPosition
   | 'fallback'
   | 'offline'
   | 'error';

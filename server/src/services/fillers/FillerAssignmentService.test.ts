@@ -87,6 +87,17 @@ describe('FillerAssignmentService', () => {
     });
   });
 
+  test('rebuilds only a channel that has a schedule', async () => {
+    const { service, updateLineup } = setup();
+
+    expect(await service.rebuildSchedule(manual.uuid)).toBe(false);
+    expect(await service.rebuildSchedule(slotted.uuid)).toBe(true);
+    expect(updateLineup).toHaveBeenCalledExactlyOnceWith(
+      slotted.uuid,
+      expect.objectContaining({ programs: ['program'], seed: [1] }),
+    );
+  });
+
   test('reports a channel whose schedule cannot be rebuilt', async () => {
     const { service, request } = setup(
       vi.fn().mockRejectedValue(new Error('missing show')),

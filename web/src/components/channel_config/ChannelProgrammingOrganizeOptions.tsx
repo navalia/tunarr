@@ -1,5 +1,6 @@
 import { useConsolidatePrograms } from '@/hooks/programming_controls/useConcolidatePrograms';
 import {
+  Autorenew,
   Merge,
   ContentCopy as ReplicateIcon,
   Scale,
@@ -10,22 +11,26 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { MenuItem } from '@mui/material';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import useStore from '@/store';
 import { ElevatedTooltip } from '../base/ElevatedTooltip';
 import AddReplicateModal from '../programming_controls/AddReplicateModal';
 import AddRerunBlockModal from '../programming_controls/AddRerunBlockModal';
 import AdjustWeightsModal from '../programming_controls/AdjustWeightsModal';
 import { BalanceProgrammingModal } from '../programming_controls/BalanceProgrammingModal';
+import { RebuildScheduleDialog } from './RebuildScheduleDialog.tsx';
 
 type Props = {
   onClose: () => void;
 };
 
-type OpenModal = 'replicate' | 'rerun' | 'weights' | 'balance';
+type OpenModal = 'replicate' | 'rerun' | 'weights' | 'balance' | 'rebuild';
 
 export function ChannelProgrammingOrganizeOptions({ onClose }: Props) {
   const { t } = useLingui();
   const [openModal, setOpenModal] = useState<OpenModal | null>(null);
   const consolidatePrograms = useConsolidatePrograms();
+  const channelId = useStore((s) => s.channelEditor.currentEntity?.id);
+  const hasSchedule = useStore((s) => !!s.channelEditor.schedule);
 
   const handleClose = () => {
     setOpenModal(null);
@@ -37,6 +42,18 @@ export function ChannelProgrammingOrganizeOptions({ onClose }: Props) {
       <MenuItem divider disabled>
         <Trans>Organize</Trans>
       </MenuItem>
+      {channelId && hasSchedule && (
+        <ElevatedTooltip
+          title={t`Builds the programming again from the saved slot settings.`}
+          placement="right"
+          elevation={10}
+        >
+          <MenuItem disableRipple onClick={() => setOpenModal('rebuild')}>
+            <Autorenew />
+            <Trans>Rebuild Schedule...</Trans>
+          </MenuItem>
+        </ElevatedTooltip>
+      )}
       <ElevatedTooltip
         title={t`This allows to schedule specific shows to run at specific time slots of the day or a week. It's recommended you first populate the channel with the episodes from the shows you want to play and/or other content like movies and redirects.`}
         placement="right"
@@ -125,6 +142,13 @@ export function ChannelProgrammingOrganizeOptions({ onClose }: Props) {
         open={openModal === 'balance'}
         onClose={() => handleClose()}
       />
+      {channelId && (
+        <RebuildScheduleDialog
+          channelId={channelId}
+          open={openModal === 'rebuild'}
+          onClose={handleClose}
+        />
+      )}
     </>
   );
 }

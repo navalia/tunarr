@@ -20,9 +20,10 @@ import type {
   CondensedCustomProgram,
   OfflineFillerConfig,
 } from '@tunarr/types/schemas';
-import { FillerTypes } from '@tunarr/types/schemas';
+import { FillerTypes, type BreakPosition } from '@tunarr/types/schemas';
 import type { Duration } from 'dayjs/plugin/duration.js';
 import {
+  max,
   first,
   forEach,
   isEmpty,
@@ -50,12 +51,7 @@ import { match, P } from 'ts-pattern';
 import { v4 } from 'uuid';
 import type { ProgramWithRelationsOrm } from '../../db/schema/derivedTypes.ts';
 import type { Nullable } from '../../types/util.ts';
-import {
-  isDefined,
-  isNonEmptyArray,
-  retrySimple,
-  zipWithIndex,
-} from '../../util/index.ts';
+import { isDefined, isNonEmptyArray, zipWithIndex } from '../../util/index.ts';
 import { LoggerFactory } from '../../util/logging/LoggerFactory.ts';
 import { FlexProgramIterator } from './FlexProgramIterator.ts';
 import {
@@ -417,6 +413,20 @@ export function createFillerIterators(
     fillerIterators[iteratorKey] = iterator;
   }
   return fillerIterators;
+}
+
+/** The longest clip of each filler list, which is what a slot reserves for it. */
+export function longestFillerByList(
+  programBySlotType: ProgramMapping,
+): Map<string, number> {
+  const longest = new Map<string, number>();
+  for (const [slotId, programs] of Object.entries(programBySlotType.filler)) {
+    const durationMs = max(programs?.map((program) => program.duration));
+    if (durationMs !== undefined) {
+      longest.set(slotId.replace(/^filler\./, ''), durationMs);
+    }
+  }
+  return longest;
 }
 
 function describeSlot(slot: BaseSlot) {
@@ -1027,7 +1037,12 @@ export function pushOrExtendFlex(
   }
 
   const lastLineupItem = last(lineup);
-  if (lastLineupItem && isFlexProgram(lastLineupItem)) {
+  // A reserved place stays its own item: the flex after it is not part of it.
+  if (
+    lastLineupItem &&
+    isFlexProgram(lastLineupItem) &&
+    !lastLineupItem.fillerConfig?.positions
+  ) {
     const newDuration = lastLineupItem.duration + durationMs;
     const newItem: FlexProgram = {
       type: 'flex',
@@ -1101,7 +1116,6 @@ export function addHeadAndTailFillerToSlot(
   remainingTime: number,
   slot: SlotImpl<BaseSlot>,
   contentPrograms: NonEmptyArray<PaddedProgram>,
-  timeCursor: number,
 ): number {
   const lastProgram = contentPrograms[contentPrograms.length - 1];
   if (lastProgram === undefined) {
@@ -1119,7 +1133,6 @@ export function addHeadAndTailFillerToSlot(
     remainingTime,
     slot,
     contentPrograms[0],
-    timeCursor,
   );
 
   return maybeAddFillerOfType(
@@ -1127,7 +1140,6 @@ export function addHeadAndTailFillerToSlot(
     remainingTime,
     slot,
     lastProgram,
-    timeCursor,
   );
 }
 
@@ -1135,65 +1147,38 @@ export function maybeAddPrePostFiller(
   slot: SlotImpl<BaseSlot>,
   program: PaddedProgram,
   remainingTime: number,
-  timeCursor: number,
 ): number {
   remainingTime = maybeAddFillerOfType(
     FillerTypes.pre,
     remainingTime,
     slot,
     program,
-    timeCursor,
   );
-  return maybeAddFillerOfType(
-    FillerTypes.post,
-    remainingTime,
-    slot,
-    program,
-    timeCursor,
-  );
+  return maybeAddFillerOfType(FillerTypes.post, remainingTime, slot, program);
 }
 
 function maybeAddFillerOfType(
-  fillerType: 'head' | 'pre' | 'post' | 'tail',
+  fillerType: BreakPosition,
   remainingTime: number,
   slot: SlotImpl<BaseSlot>,
   program: PaddedProgram,
-  timeCursor: number,
 ): number {
-  if (!slot.hasFillerOfType(fillerType)) {
-    // return { nextPrograms: contentPrograms, nextRemainingTime: remainingTime };
-    return remainingTime;
-  }
-
   const totalTime = remainingTime + Math.max(program.padMs, 0);
   if (totalTime <= 0) {
     return remainingTime;
   }
 
-  if (slot.hasFillerOfType(fillerType)) {
-    const filler = retrySimple(
-      () =>
-        slot.getFillerOfType(fillerType, {
-          slotDuration: totalTime,
-          timeCursor,
-          cooldownMs: 0,
-        }),
-      3,
-    );
-
-    if (filler) {
-      // 1. how much did we eat into this program's padding?
-      const leftoverPad = program.padMs - filler.duration;
-      const newPad = Math.max(0, leftoverPad);
-      // 2. how much did we eat into the total remaining time
-      //    of the slot?
-      if (leftoverPad < 0) {
-        // This is negative so we add it.
-        remainingTime += leftoverPad;
-      }
-      program.padMs = newPad; //fillerType === 'pre' ? leftover : 0;
-      program.filler[fillerType] = filler;
+  const place = slot.reserveBreakPlace(fillerType, totalTime);
+  if (place) {
+    // 1. how much did we eat into this program's padding?
+    const leftoverPad = program.padMs - place.duration;
+    program.padMs = Math.max(0, leftoverPad);
+    // 2. how much did we eat into the total remaining time of the slot?
+    if (leftoverPad < 0) {
+      // This is negative so we add it.
+      remainingTime += leftoverPad;
     }
+    program.filler[fillerType] = place;
   }
 
   return remainingTime;

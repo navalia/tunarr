@@ -1,11 +1,16 @@
-import type { CondensedChannelProgram, FillerProgram } from '@tunarr/types';
+import type {
+  CondensedChannelProgram,
+  FillerProgram,
+  FlexProgram,
+} from '@tunarr/types';
 import {
   slotHasFiller,
   type BaseSlot,
   type MidRollConfig,
   type SlotFillerTypes,
 } from '@tunarr/types/api';
-import { isEmpty, some } from 'lodash-es';
+import { BreakPositionSchema, type BreakPosition } from '@tunarr/types/schemas';
+import { isEmpty, max, some, uniq } from 'lodash-es';
 import type { Random } from 'random-js';
 import type { Nullable } from '../../types/util.ts';
 import type { IterationState, ProgramIterator } from './ProgramIterator.js';
@@ -49,6 +54,7 @@ export abstract class SlotImpl<
       string,
       ProgramIterator<FillerProgram>
     > = {},
+    private longestFillerMs: ReadonlyMap<string, number> = new Map(),
   ) {
     if (slotHasFiller(this.slot) && this.slot.filler) {
       for (const filler of this.slot.filler) {
@@ -110,8 +116,47 @@ export abstract class SlotImpl<
     return !isEmpty(its);
   }
 
-  hasAnyFillerSettings() {
-    return some(this.fillerIteratorsByType, (v) => !isEmpty(v));
+  /**
+   * Time for a clip of one position, chosen when it airs: the minimum set on
+   * the slot, else the longest clip of the lists, never more than `maxMs`.
+   *
+   * @returns the flex to reserve, or null when the position has nothing to show.
+   */
+  reserveBreakPlace(
+    position: BreakPosition,
+    maxMs: number = Number.POSITIVE_INFINITY,
+  ): Nullable<FlexProgram> {
+    if (!slotHasFiller(this.slot) || !this.slot.filler) {
+      return null;
+    }
+    const entries = this.slot.filler.filter((f) => f.types.includes(position));
+    const wantedMs = max(
+      entries.map(
+        (f) =>
+          f.reserveMs ?? this.longestFillerMs.get(f.fillerListId) ?? undefined,
+      ),
+    );
+    if (wantedMs === undefined) {
+      return null;
+    }
+    return {
+      type: 'flex',
+      duration: Math.min(wantedMs, maxMs),
+      fillerConfig: {
+        positions: {
+          [position]: uniq(entries.map((f) => f.fillerListId)),
+        },
+      },
+    };
+  }
+
+  hasBreakPlaces() {
+    return (
+      slotHasFiller(this.slot) &&
+      some(this.slot.filler, (f) =>
+        f.types.some((type) => BreakPositionSchema.safeParse(type).success),
+      )
+    );
   }
 
   getMidFillerListIds(): string[] {

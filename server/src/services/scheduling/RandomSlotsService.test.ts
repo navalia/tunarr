@@ -299,11 +299,12 @@ describe('random slot filler budgeting', () => {
 
     expect(shape).toEqual([
       'content:show1-ep1',
-      'filler:12min',
+      'flex:12min',
       'content:show1-ep2',
+      // Not the whole 12 minutes are left, so the place takes what there is.
+      'flex:8min',
       'content:show1-ep3',
-      'content:show1-ep4',
-      'filler:12min',
+      'flex:12min',
     ]);
   });
 });

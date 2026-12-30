@@ -86,8 +86,12 @@ export const useProgramTitleFormatter = () => {
         }
         case 'redirect':
           return t`Redirect to "${program.channelName}"`;
-        case 'flex':
-          return t`Flex`;
+        case 'flex': {
+          const positions = Object.keys(
+            program.fillerConfig?.positions ?? {},
+          ).join(', ');
+          return positions ? t`Break: ${positions}` : t`Flex`;
+        }
         case 'filler':
           return '';
         case 'content':

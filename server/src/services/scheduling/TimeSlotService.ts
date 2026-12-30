@@ -46,6 +46,7 @@ import {
   deduplicateSlotIds,
   distributeFlex,
   getFillerIteratorsForSlot,
+  longestFillerByList,
   maybeAddPrePostFiller,
 } from './slotSchedulerUtil.js';
 import type { SlotCheckpoint } from './slotCheckpoints.ts';
@@ -77,7 +78,12 @@ function pushOrExtendFlex(
   }
 
   const lastLineupItem = last(lineup);
-  if (lastLineupItem && isFlexProgram(lastLineupItem)) {
+  // A reserved place stays its own item: the flex after it is not part of it.
+  if (
+    lastLineupItem &&
+    isFlexProgram(lastLineupItem) &&
+    !lastLineupItem.fillerConfig?.positions
+  ) {
     const newDuration = lastLineupItem.duration + flexDurationMs;
     const newItem: FlexProgram = {
       type: 'flex',
@@ -178,6 +184,7 @@ export async function scheduleTimeSlots(
     (slot) => slot.startTime,
   );
 
+  const longestFillerMs = longestFillerByList(programMap);
   const seenLinkGroups = new Set<string>();
   const sortedSlots = map(
     sortBy(normalizedSlots, (slot) => slot.startTime),
@@ -188,6 +195,7 @@ export async function scheduleTimeSlots(
           createSlotProgramIterator(slot, programMap, random),
         random,
         getFillerIteratorsForSlot(slot, fillerIterators, seenLinkGroups),
+        longestFillerMs,
       ),
   );
 
@@ -361,7 +369,6 @@ export async function scheduleTimeSlots(
       currSlot,
       paddedProgram,
       slotDuration - paddedProgram.totalDuration,
-      +timeCursor,
     );
     let totalAddedDuration = paddedProgram.totalDuration;
 
@@ -391,18 +398,16 @@ export async function scheduleTimeSlots(
         currSlot,
         nextPadded,
         slotDuration - totalAddedDuration - nextPadded.totalDuration,
-        +timeCursor + totalAddedDuration,
       );
       totalAddedDuration += nextPadded.totalDuration;
     }
 
     let remainingTimeInSlot = Math.max(0, slotDuration - totalAddedDuration);
-    if (currSlot.hasAnyFillerSettings()) {
+    if (currSlot.hasBreakPlaces()) {
       remainingTimeInSlot = addHeadAndTailFillerToSlot(
         remainingTimeInSlot,
         currSlot,
         paddedPrograms,
-        +timeCursor,
       );
     }
 

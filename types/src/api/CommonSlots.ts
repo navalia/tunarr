@@ -36,6 +36,9 @@ export const SlotFiller = z.object({
   fillerOrder: SlotProgrammingFillerOrder.optional().default(
     'shuffle_prefer_short',
   ),
+  // Time reserved for head, pre, post and tail. Unset, the longest clip in the
+  // list when the schedule is built.
+  reserveMs: z.number().int().positive().optional(),
 });
 
 export type SlotFiller = z.infer<typeof SlotFiller>;

@@ -554,6 +554,41 @@ export const channelsApi: RouterPluginAsyncCallback = async (fastify) => {
     },
   );
 
+  fastify.post(
+    '/channels/:id/schedule/rebuild',
+    {
+      schema: {
+        operationId: 'rebuildChannelSchedule',
+        tags: ['Channels'],
+        params: z.object({ id: z.string().uuid() }),
+        response: {
+          204: z.void(),
+          400: z.object({ message: z.string() }),
+        },
+      },
+    },
+    async (req, res) => {
+      const result = await Result.attemptAsync(() =>
+        container
+          .get<FillerAssignmentService>(FillerAssignmentService)
+          .rebuildSchedule(req.params.id),
+      );
+      if (result.isFailure()) {
+        const badRequest = findBadRequestError(result.error);
+        if (badRequest) {
+          return res.status(400).send({ message: badRequest.message });
+        }
+        throw unwrapError(result.error);
+      }
+      if (!result.get()) {
+        return res
+          .status(400)
+          .send({ message: 'This channel has no schedule to rebuild' });
+      }
+      return res.status(204).send();
+    },
+  );
+
   fastify.delete(
     '/channels/:id/filler-lists/:fillerListId',
     {

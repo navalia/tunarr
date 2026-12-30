@@ -187,7 +187,7 @@ export const SlotFillerDialogPanel = () => {
                 }}
               />
             </Stack>
-            <Stack direction={'row'} sx={{ pl: 6 }}>
+            <Stack direction={'row'} spacing={2} sx={{ pl: 6 }}>
               <Controller
                 control={control}
                 name={`filler.${idx}.types`}
@@ -226,6 +226,25 @@ export const SlotFillerDialogPanel = () => {
                       <Repeat /> <Trans>Fallback</Trans>
                     </ToggleButton>
                   </ToggleButtonGroup>
+                )}
+              />
+              <Controller
+                control={control}
+                name={`filler.${idx}.reserveMs` as const}
+                render={({ field }) => (
+                  <TextField
+                    type="number"
+                    label={t`Reserved seconds`}
+                    helperText={t`Head, pre, post and tail. Empty: longest clip.`}
+                    value={field.value ? field.value / 1000 : ''}
+                    onChange={(e) => {
+                      const seconds = Number(e.target.value);
+                      field.onChange(
+                        seconds > 0 ? Math.round(seconds * 1000) : undefined,
+                      );
+                    }}
+                    sx={{ width: 240, flexShrink: 0 }}
+                  />
                 )}
               />
             </Stack>

@@ -117,14 +117,22 @@ Endgame [from 2027-01-01 00.00] [until 2027-01-02 15.00].mp4
 
 Both tags are optional. Times are in the server's time zone. Only files of local libraries carry them.
 
-Tunarr checks the window when the filler is about to start:
+Flex never picks a filler outside its window, and neither does a slot position.
 
-- A head, pre-roll, post-roll or tail filler outside its window is replaced by the longest valid one of the same list that fits. Filler cooldowns are not considered for the replacement. Time left over, or a slot with no valid filler, becomes flex.
-- Flex never picks a filler outside its window.
+## Head, pre-roll, post-roll and tail
+
+A slot schedule does not choose these clips. It reserves their time in the break, and the clip is picked when the break airs, so renamed, expired and new files need no new schedule. Post-roll and tail open the break, head and pre-roll end on the next program, and the channel's flex filler plays in between, leaving those lists alone.
+
+- The time reserved is **Reserved seconds** on the slot's filler, or the longest clip of the list when the schedule is built. A slot with little time left reserves what there is.
+- A break is never stretched: a clip longer than it does not air there. The filler list page warns about such clips. Trim them, or raise the reserved seconds and rebuild.
+- Each position takes a clip that fits: a dated one first, then the least recently played. The slot's order setting and the cooldowns do not apply. When not all positions fit, pre-roll comes first, then post-roll, head and tail.
+- Existing schedules are converted when the server starts, without moving any program.
+
+Filler slots and mid-roll breaks still hold the clips chosen when the schedule is built. One outside its window is replaced by the longest valid one of the same list that fits.
 
 A dated filler inside its window goes ahead of the undated ones, as long as it fits and both its own cooldown and its list's have passed. Among several, the least recently played airs.
 
-- In a head, pre-roll, post-roll or tail, it replaces an undated filler of the same list, if it is no longer than that filler's slot.
+- In a filler slot or mid-roll break, it replaces an undated filler of the same list, if it is no longer than that filler's slot.
 - In a flex break, across all the channel's flex lists, it takes the first and the last place. The last one is reserved, so anything else in the break ends before it, and time nothing fills shows the channel fallback.
 
 Wherever Tunarr lists a dated filler, its dates show in a coloured label (valid, not yet, or expired) and the tags are left out of its title.

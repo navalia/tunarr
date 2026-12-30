@@ -1,4 +1,5 @@
 import { EditFillerListForm } from '@/components/filler/EditFillerListForm.tsx';
+import { ShortBreaksAlert } from '@/components/fillers/ShortBreaksAlert.tsx';
 import { useFillerListWithProgramming } from '@/hooks/useFillerLists.ts';
 import { Route } from '@/routes/library/fillers_/$fillerId/edit.tsx';
 import useStore from '@/store/index.ts';
@@ -21,6 +22,9 @@ export default function EditFillerPage() {
           <Typography variant="h4" sx={{ mb: 2 }}>
             <Trans>Edit Filler List</Trans>
           </Typography>
+        </Box>
+        <Box sx={{ mb: 2 }}>
+          <ShortBreaksAlert fillerListId={fillerId} />
         </Box>
         <PaddedPaper sx={{ mb: 2 }}>
           <EditFillerListForm

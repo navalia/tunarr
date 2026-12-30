@@ -5,6 +5,7 @@ import {
   UpdateFillerListRequestSchema,
 } from '@tunarr/types/api';
 import {
+  BreakPositionSchema,
   FillerListProgrammingSchema,
   FillerListSchema,
 } from '@tunarr/types/schemas';
@@ -13,6 +14,7 @@ import { z } from 'zod/v4';
 import { MaterializeProgramsCommand } from '../commands/MaterializeProgramsCommand.ts';
 import { container } from '../container.ts';
 import { validateStreamSelectionProfileId } from './streamSelectionApi.ts';
+import { breakRoomFor } from '../services/fillers/slotBreak.ts';
 import { FillerSimulator } from '../services/fillers/FillerSimulator.ts';
 import { FillerAssignmentService } from '../services/fillers/FillerAssignmentService.ts';
 import { changesFolderContent } from '../services/fillers/fillerFolders.ts';
@@ -45,6 +47,10 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
                 'replaced',
                 'priority',
                 'flex',
+                'post',
+                'tail',
+                'head',
+                'pre',
                 'fallback',
                 'offline',
                 'error',
@@ -240,6 +246,55 @@ export const fillerListsApi: RouterPluginAsyncCallback = async (fastify) => {
         streamSelectionProfileId: result.streamSelectionProfileId ?? null,
         sourceFolder: result.sourceFolder,
       });
+    },
+  );
+
+  fastify.get(
+    '/filler-lists/:id/short-breaks',
+    {
+      schema: {
+        operationId: 'getFillerListShortBreaks',
+        tags: ['Filler Lists'],
+        params: IdPathParamSchema,
+        response: {
+          200: z.array(
+            z.object({
+              channelName: z.string(),
+              channelNumber: z.number(),
+              position: BreakPositionSchema,
+              roomMs: z.number(),
+              tooLong: z.array(z.string()),
+            }),
+          ),
+        },
+      },
+    },
+    async (req, res) => {
+      const programs = await req.serverCtx.fillerDB.getFillerPrograms(
+        req.params.id,
+      );
+      const lineups = await req.serverCtx.channelDB.loadAllLineupConfigs();
+      const short = Object.values(lineups).flatMap(({ channel, lineup }) =>
+        [...breakRoomFor(lineup.items, req.params.id)].flatMap(
+          ([position, roomMs]) => {
+            const tooLong = programs
+              .filter((program) => program.duration > roomMs)
+              .map((program) => program.title);
+            return tooLong.length > 0
+              ? [
+                  {
+                    channelName: channel.name,
+                    channelNumber: channel.number,
+                    position,
+                    roomMs,
+                    tooLong,
+                  },
+                ]
+              : [];
+          },
+        ),
+      );
+      return res.send(sortBy(short, (entry) => entry.channelNumber));
     },
   );
 

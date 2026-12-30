@@ -12,7 +12,7 @@ import { InjectLogger } from '@/util/inject.js';
 import { type Logger } from '@/util/logging/LoggerFactory.js';
 import dayjs from 'dayjs';
 import { inject, injectable } from 'inversify';
-import { inRange, isNil, isNull, sumBy } from 'lodash-es';
+import { inRange, isNil, isNull, sumBy, uniq } from 'lodash-es';
 import type { Lineup, LineupItem } from '../db/derived_types/Lineup.ts';
 import type {
   CommercialStreamLineupItem,
@@ -26,6 +26,7 @@ import {
   createOfflineStreamLineupItem,
   isContentBackedLineupItem,
 } from '../db/derived_types/StreamLineup.ts';
+import type { OfflineFillerConfig } from '@tunarr/types/schemas';
 import type { IChannelDB } from '../db/interfaces/IChannelDB.ts';
 import type { IFillerListDB } from '../db/interfaces/IFillerListDB.ts';
 import type { IProgramDB } from '../db/interfaces/IProgramDB.ts';
@@ -38,6 +39,11 @@ import {
   pickPriority,
   type PriorityCandidate,
 } from '../services/fillers/fillerPriority.ts';
+import {
+  placeClips,
+  slotBreakAt,
+  type SlotBreak,
+} from '../services/fillers/slotBreak.ts';
 import {
   airsAt,
   hasWindow,
@@ -407,16 +413,6 @@ export class StreamProgramCalculator {
     remainingMs: number,
     nowMs: number,
   ) {
-    // The held list airs right after: nothing from it, dated or not, airs here.
-    if (flex.heldFillerListId) {
-      return {
-        lists: lists.filter(
-          (list) => list.fillerShowUuid !== flex.heldFillerListId,
-        ),
-        streamDuration: remainingMs,
-      };
-    }
-
     const fillerConfig = flex.fillerConfig;
     const candidates: PriorityCandidate<ProgramOrmWithExternalIds>[] =
       lists.flatMap((list) => {
@@ -544,8 +540,6 @@ export class StreamProgramCalculator {
         let durationMs = lineupItem.durationMs;
         let expiredTitle: Maybe<string>;
         let origin: CommercialStreamLineupItem['origin'] = 'scheduled';
-        // How far into the slot its clip has been playing.
-        let clipElapsed = timeElapsed;
 
         const { fillerListId } = lineupItem;
         const beginMs = timestamp - timeElapsed;
@@ -574,37 +568,11 @@ export class StreamProgramCalculator {
             (await this.programDB.getStreamProgramById(substitute.programId));
           startOffset = 0;
 
-          // A shorter clip ahead of a program ends with its slot, so that no
-          // flex comes between the two.
-          const leadMs =
-            substitute &&
-            backingItem &&
-            leadsIntoProgram(channelLineup, currentProgramIndex)
-              ? lineupItem.durationMs - backingItem.duration
-              : 0;
-          if (leadMs > STREAM_TAIL_SLACK_MS) {
-            if (timeElapsed < leadMs) {
-              return {
-                program: {
-                  ...createOfflineStreamLineupItem(
-                    leadMs - timeElapsed,
-                    beginMs,
-                  ),
-                  heldFillerListId: fillerListId,
-                  expiredTitle,
-                },
-                timeElapsed: 0,
-                programIndex: currentProgramIndex,
-              };
-            }
-            clipElapsed = timeElapsed - leadMs;
-          }
-
           // Nothing valid, or a shorter clip that already ended: the rest of
           // the slot is flex.
           if (
             !backingItem ||
-            backingItem.duration - clipElapsed <= STREAM_TAIL_SLACK_MS
+            backingItem.duration - timeElapsed <= STREAM_TAIL_SLACK_MS
           ) {
             return {
               program: {
@@ -619,13 +587,13 @@ export class StreamProgramCalculator {
             };
           }
           durationMs = backingItem.duration;
-          streamDuration = Math.min(streamDuration, durationMs - clipElapsed);
+          streamDuration = Math.min(streamDuration, durationMs - timeElapsed);
         }
 
         program = {
           duration: durationMs,
           type: 'offline',
-          programBeginMs: timestamp - clipElapsed,
+          programBeginMs: timestamp - timeElapsed,
           streamDuration,
         };
 
@@ -639,7 +607,7 @@ export class StreamProgramCalculator {
           const baseItem = {
             duration: durationMs,
             program: { ...backingItem, mediaSourceId },
-            programBeginMs: timestamp - clipElapsed,
+            programBeginMs: timestamp - timeElapsed,
             streamDuration,
           };
 
@@ -671,11 +639,24 @@ export class StreamProgramCalculator {
 
         return {
           program,
-          timeElapsed: clipElapsed,
+          timeElapsed: timeElapsed,
           programIndex: currentProgramIndex,
         };
       }
       case 'offline': {
+        const slotBreak = slotBreakAt(channelLineup.items, currentProgramIndex);
+        if (slotBreak) {
+          return {
+            ...(await this.playSlotBreak(
+              channel,
+              slotBreak,
+              timestamp,
+              slotBreak.offsetMs + timeElapsed,
+              lineupItem.fillerConfig,
+            )),
+            programIndex: currentProgramIndex,
+          };
+        }
         program = {
           ...createOfflineStreamLineupItem(lineupItem.durationMs, timestamp),
           programBeginMs: timestamp - timeElapsed,
@@ -700,6 +681,96 @@ export class StreamProgramCalculator {
       program,
       timeElapsed,
       programIndex: currentProgramIndex,
+    };
+  }
+
+  /**
+   * What a break with reserved places airs `elapsedMs` into it: one of the
+   * clips placed there, or the flex between two of them.
+   */
+  private async playSlotBreak(
+    channel: MinimalChannelDetails,
+    slotBreak: SlotBreak,
+    timestamp: number,
+    elapsedMs: number,
+    fillerConfig: OfflineFillerConfig | undefined,
+  ): Promise<Omit<ProgramAndTimeElapsed, 'programIndex'>> {
+    const beginMs = timestamp - elapsedMs;
+    const listIds = uniq(Object.values(slotBreak.positions).flat());
+    const programsByList = new Map(
+      await Promise.all(
+        listIds.map(
+          async (id) =>
+            [id, await this.fillerDB.getFillerPrograms(id)] as const,
+        ),
+      ),
+    );
+    const plays = await this.fillerPlays(channel.uuid, beginMs, 0);
+    const clips = placeClips(
+      slotBreak,
+      programsByList,
+      // Plays since the break began must not change the answer. History dates
+      // drop the fraction of a millisecond lineup times have.
+      plays.filter((play) => play.playedAt.getTime() < Math.floor(beginMs)),
+      beginMs,
+    );
+
+    let flexStartMs = 0;
+    let flexEndMs = slotBreak.durationMs;
+    for (const clip of clips) {
+      const endMs = clip.startMs + clip.program.duration;
+      if (endMs - elapsedMs <= STREAM_TAIL_SLACK_MS) {
+        flexStartMs = endMs;
+        continue;
+      }
+      if (clip.startMs > elapsedMs) {
+        flexEndMs = clip.startMs;
+        break;
+      }
+
+      const program = await this.programDB.getStreamProgramById(
+        clip.program.uuid,
+      );
+      const mediaSourceId =
+        program?.mediaSourceId ??
+        (program?.sourceType === ProgramSourceType.RemoteStream
+          ? REMOTE_MEDIA_SOURCE_ID
+          : undefined);
+      if (!program || !mediaSourceId) {
+        this.logger.error(
+          'Cannot play filler %s: it has no media source',
+          clip.program.uuid,
+        );
+        flexEndMs = endMs;
+        break;
+      }
+      const clipElapsed = elapsedMs - clip.startMs;
+      return {
+        program: {
+          type: 'commercial',
+          origin: clip.position,
+          fillerListId: clip.fillerListId,
+          program: { ...program, mediaSourceId },
+          duration: clip.program.duration,
+          programBeginMs: beginMs + clip.startMs,
+          streamDuration: clip.program.duration - clipElapsed,
+          startOffset: 0,
+          infiniteLoop: false,
+        },
+        timeElapsed: clipElapsed,
+      };
+    }
+
+    return {
+      program: {
+        ...createOfflineStreamLineupItem(
+          flexEndMs - flexStartMs,
+          beginMs + flexStartMs,
+        ),
+        fillerConfig,
+        heldFillerListIds: listIds,
+      },
+      timeElapsed: elapsedMs - flexStartMs,
     };
   }
 
@@ -748,12 +819,16 @@ export class StreamProgramCalculator {
         );
       }
 
-      fillerPrograms = fillerPrograms.map((list) => ({
-        ...list,
-        fillerContent: list.fillerContent.filter((content) =>
-          airsAt(content, effectiveNow),
-        ),
-      }));
+      // Lists with a place in this break do not fill the rest of it.
+      const held = new Set(program.heldFillerListIds);
+      fillerPrograms = fillerPrograms
+        .filter((list) => !held.has(list.fillerShowUuid))
+        .map((list) => ({
+          ...list,
+          fillerContent: list.fillerContent.filter((content) =>
+            airsAt(content, effectiveNow),
+          ),
+        }));
 
       let filler: Nullable<ProgramOrmWithExternalIds> = null;
       let fillerListId: Nullable<string> = null;
@@ -920,20 +995,6 @@ export class StreamProgramCalculator {
       streamDuration,
     };
   }
-}
-
-/** Whether only other fillers stand between this lineup item and a program. */
-function leadsIntoProgram(lineup: Lineup, index: number) {
-  for (let step = 1; step < lineup.items.length; step++) {
-    const next = lineup.items[(index + step) % lineup.items.length];
-    if (next?.type !== 'content') {
-      return false;
-    }
-    if (!isNonEmptyString(next.fillerListId)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 export function calculateStreamDuration(

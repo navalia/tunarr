@@ -16,8 +16,9 @@ export class TimeSlotImpl<
       string,
       ProgramIterator<FillerProgram>
     > = {},
+    longestFillerMs?: ReadonlyMap<string, number>,
   ) {
-    super(slot, iterator, random, fillerIteratorsByListId);
+    super(slot, iterator, random, fillerIteratorsByListId, longestFillerMs);
   }
 
   get startTime() {

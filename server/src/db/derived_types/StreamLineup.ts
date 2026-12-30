@@ -2,7 +2,7 @@
 // but contain a bit more context and are used during an
 // active streaming session
 
-import type { OfflineFillerConfig } from '@tunarr/types/schemas';
+import type { BreakPosition, OfflineFillerConfig } from '@tunarr/types/schemas';
 import type { StrictOmit } from 'ts-essentials';
 import type { MarkNotNilable } from '../../types/util.ts';
 import type {
@@ -111,8 +111,8 @@ export type OfflineStreamLineupItem = BaseStreamLineupItem & {
   type: 'offline';
   duration: number;
   fillerConfig?: OfflineFillerConfig;
-  /** A list that airs right after this break, so the break leaves it alone. */
-  heldFillerListId?: string;
+  /** Lists placed elsewhere in this break, which its flex leaves alone. */
+  heldFillerListIds?: string[];
 };
 
 type BaseContentBackedStreamLineupItem = BaseStreamLineupItem & {
@@ -123,7 +123,7 @@ type BaseContentBackedStreamLineupItem = BaseStreamLineupItem & {
 export type CommercialStreamLineupItem = BaseContentBackedStreamLineupItem & {
   type: 'commercial';
   fillerListId: string;
-  origin?: 'scheduled' | 'replaced' | 'priority' | 'flex';
+  origin?: 'scheduled' | 'replaced' | 'priority' | 'flex' | BreakPosition;
 };
 
 export type FallbackStreamLineupItem = BaseContentBackedStreamLineupItem & {

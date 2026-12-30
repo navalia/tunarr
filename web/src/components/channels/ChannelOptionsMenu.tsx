@@ -3,25 +3,30 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import {
   ContentCopy,
   CopyAll,
+  Autorenew,
   Delete,
   Edit,
   Stop,
   Tv,
 } from '@mui/icons-material';
 import { ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { Channel } from '@tunarr/types';
 import { isEmpty, trimEnd } from 'lodash-es';
 import type { SyntheticEvent } from 'react';
 import { useCallback, useRef, useState } from 'react';
-import { deleteApiChannelsByIdSessionsMutation } from '../../generated/@tanstack/react-query.gen.ts';
+import {
+  deleteApiChannelsByIdSessionsMutation,
+  getApiChannelsByIdScheduleOptions,
+} from '../../generated/@tanstack/react-query.gen.ts';
 import { invalidateTaggedQueries } from '../../helpers/queryUtil.ts';
 import { isNonEmptyString } from '../../helpers/util.ts';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
 import { useCreateChannel } from '../../hooks/useCreateChannel.ts';
 import { useSettings } from '../../store/settings/selectors.ts';
 import type { PopoverAnchorEl } from '../../types/dom.ts';
+import { RebuildScheduleDialog } from '../channel_config/RebuildScheduleDialog.tsx';
 import { ChannelDeleteDialog } from './ChannelDeleteDialog.tsx';
 
 type Props = {
@@ -47,6 +52,12 @@ export const ChannelOptionsMenu = ({
   const copyToClipboard = useCopyToClipboard();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const { t } = useLingui();
+  const [rebuildOpen, setRebuildOpen] = useState(false);
+  // Asked only while the menu is up: the list does not carry schedules.
+  const { data: channelSchedule } = useQuery({
+    ...getApiChannelsByIdScheduleOptions({ path: { id: row.id } }),
+    enabled: open,
+  });
 
   const queryClient = useQueryClient();
   const stopSessionsMutation = useMutation({
@@ -211,6 +222,20 @@ export const ChannelOptionsMenu = ({
           </ListItemIcon>
           <ListItemText primary={t`Stop Transcode Session`} />
         </MenuItem>
+        <MenuItem
+          disabled={!channelSchedule?.schedule}
+          onClick={(e) => {
+            e.stopPropagation();
+            setRebuildOpen(true);
+          }}
+        >
+          <ListItemIcon>
+            <Autorenew />
+          </ListItemIcon>
+          <ListItemText>
+            <Trans>Rebuild Schedule...</Trans>
+          </ListItemText>
+        </MenuItem>
         {!hideItems?.includes('duplicate') && (
           <MenuItem
             onClick={(e) => {
@@ -259,6 +284,17 @@ export const ChannelOptionsMenu = ({
           </MenuItem>
         )}
       </Menu>
+      {/* The dialog's clicks must not reach the row or card around it */}
+      <div onClick={(e) => e.stopPropagation()}>
+        <RebuildScheduleDialog
+          channelId={channelId}
+          open={rebuildOpen}
+          onClose={() => {
+            setRebuildOpen(false);
+            onClose();
+          }}
+        />
+      </div>
       <ChannelDeleteDialog
         open={deleteConfirmOpen}
         onClose={(e) => {

@@ -4055,6 +4055,33 @@ export type ResetFillersResponses = {
 
 export type ResetFillersResponse = ResetFillersResponses[keyof ResetFillersResponses];
 
+export type RebuildChannelScheduleData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/channels/{id}/schedule/rebuild';
+};
+
+export type RebuildChannelScheduleErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        message: string;
+    };
+};
+
+export type RebuildChannelScheduleError = RebuildChannelScheduleErrors[keyof RebuildChannelScheduleErrors];
+
+export type RebuildChannelScheduleResponses = {
+    /**
+     * Default Response
+     */
+    204: unknown;
+};
+
 export type RemoveChannelFillerListData = {
     body?: never;
     path: {
@@ -4298,6 +4325,12 @@ export type GetApiChannelsByIdProgrammingResponses = {
             duration: number;
             icon?: string;
             fillerConfig?: {
+                positions?: {
+                    post?: Array<string>;
+                    tail?: Array<string>;
+                    head?: Array<string>;
+                    pre?: Array<string>;
+                };
                 fillerListIds?: Array<string>;
                 fillerRepeatCooldownMs?: number;
                 fillerListCooldownOverrides?: {
@@ -4344,6 +4377,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4409,6 +4443,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4451,6 +4486,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4505,6 +4541,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4546,6 +4583,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4623,6 +4661,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4681,6 +4720,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4719,6 +4759,7 @@ export type GetApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4826,6 +4867,12 @@ export type PostApiChannelsByIdProgrammingData = {
             duration: number;
             icon?: string;
             fillerConfig?: {
+                positions?: {
+                    post?: Array<string>;
+                    tail?: Array<string>;
+                    head?: Array<string>;
+                    pre?: Array<string>;
+                };
                 fillerListIds?: Array<string>;
                 fillerRepeatCooldownMs?: number;
                 fillerListCooldownOverrides?: {
@@ -4875,6 +4922,7 @@ export type PostApiChannelsByIdProgrammingData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4940,6 +4988,7 @@ export type PostApiChannelsByIdProgrammingData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -4982,6 +5031,7 @@ export type PostApiChannelsByIdProgrammingData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5036,6 +5086,7 @@ export type PostApiChannelsByIdProgrammingData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5084,6 +5135,7 @@ export type PostApiChannelsByIdProgrammingData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5161,6 +5213,7 @@ export type PostApiChannelsByIdProgrammingData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5219,6 +5272,7 @@ export type PostApiChannelsByIdProgrammingData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5257,6 +5311,7 @@ export type PostApiChannelsByIdProgrammingData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5391,6 +5446,12 @@ export type PostApiChannelsByIdProgrammingResponses = {
             duration: number;
             icon?: string;
             fillerConfig?: {
+                positions?: {
+                    post?: Array<string>;
+                    tail?: Array<string>;
+                    head?: Array<string>;
+                    pre?: Array<string>;
+                };
                 fillerListIds?: Array<string>;
                 fillerRepeatCooldownMs?: number;
                 fillerListCooldownOverrides?: {
@@ -5437,6 +5498,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5502,6 +5564,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5544,6 +5607,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5598,6 +5662,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5639,6 +5704,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5716,6 +5782,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5774,6 +5841,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5812,6 +5880,7 @@ export type PostApiChannelsByIdProgrammingResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -5963,6 +6032,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -6135,6 +6205,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -6197,6 +6268,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -6261,6 +6333,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -6311,6 +6384,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -6500,6 +6574,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -6570,6 +6645,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -6621,6 +6697,7 @@ export type GetApiChannelsByIdScheduleResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -6828,6 +6905,12 @@ export type GetApiChannelsAllLineupsResponses = {
             duration: number;
             icon?: string;
             fillerConfig?: {
+                positions?: {
+                    post?: Array<string>;
+                    tail?: Array<string>;
+                    head?: Array<string>;
+                    pre?: Array<string>;
+                };
                 fillerListIds?: Array<string>;
                 fillerRepeatCooldownMs?: number;
                 fillerListCooldownOverrides?: {
@@ -6938,6 +7021,12 @@ export type GetApiChannelsByIdLineupResponses = {
             duration: number;
             icon?: string;
             fillerConfig?: {
+                positions?: {
+                    post?: Array<string>;
+                    tail?: Array<string>;
+                    head?: Array<string>;
+                    pre?: Array<string>;
+                };
                 fillerListIds?: Array<string>;
                 fillerRepeatCooldownMs?: number;
                 fillerListCooldownOverrides?: {
@@ -7033,6 +7122,12 @@ export type GetApiChannelsByIdNowPlayingResponses = {
         duration: number;
         icon?: string;
         fillerConfig?: {
+            positions?: {
+                post?: Array<string>;
+                tail?: Array<string>;
+                head?: Array<string>;
+                pre?: Array<string>;
+            };
             fillerListIds?: Array<string>;
             fillerRepeatCooldownMs?: number;
             fillerListCooldownOverrides?: {
@@ -7177,6 +7272,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -7242,6 +7338,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -7284,6 +7381,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -7338,6 +7436,7 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -7425,6 +7524,12 @@ export type PostApiChannelsByChannelIdScheduleTimeSlotsResponses = {
             duration: number;
             icon?: string;
             fillerConfig?: {
+                positions?: {
+                    post?: Array<string>;
+                    tail?: Array<string>;
+                    head?: Array<string>;
+                    pre?: Array<string>;
+                };
                 fillerListIds?: Array<string>;
                 fillerRepeatCooldownMs?: number;
                 fillerListCooldownOverrides?: {
@@ -7467,6 +7572,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -7544,6 +7650,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -7602,6 +7709,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -7640,6 +7748,7 @@ export type PostApiChannelsByChannelIdScheduleSlotsData = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder?: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -7744,6 +7853,12 @@ export type PostApiChannelsByChannelIdScheduleSlotsResponses = {
             duration: number;
             icon?: string;
             fillerConfig?: {
+                positions?: {
+                    post?: Array<string>;
+                    tail?: Array<string>;
+                    head?: Array<string>;
+                    pre?: Array<string>;
+                };
                 fillerListIds?: Array<string>;
                 fillerRepeatCooldownMs?: number;
                 fillerListCooldownOverrides?: {
@@ -8241,7 +8356,7 @@ export type GetChannelFillerSimulationResponses = {
     200: Array<{
         startMs: number;
         durationMs: number;
-        kind: 'program' | 'scheduled' | 'replaced' | 'priority' | 'flex' | 'fallback' | 'offline' | 'error';
+        kind: 'program' | 'scheduled' | 'replaced' | 'priority' | 'flex' | 'post' | 'tail' | 'head' | 'pre' | 'fallback' | 'offline' | 'error';
         title?: string;
         fillerListName?: string;
         validFrom?: number;
@@ -8536,6 +8651,30 @@ export type PutApiFillerListsByIdResponses = {
 };
 
 export type PutApiFillerListsByIdResponse = PutApiFillerListsByIdResponses[keyof PutApiFillerListsByIdResponses];
+
+export type GetFillerListShortBreaksData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/filler-lists/{id}/short-breaks';
+};
+
+export type GetFillerListShortBreaksResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<{
+        channelName: string;
+        channelNumber: number;
+        position: 'post' | 'tail' | 'head' | 'pre';
+        roomMs: number;
+        tooLong: Array<string>;
+    }>;
+};
+
+export type GetFillerListShortBreaksResponse = GetFillerListShortBreaksResponses[keyof GetFillerListShortBreaksResponses];
 
 export type GetApiFillerListsByIdProgramsData = {
     body?: never;
@@ -12064,6 +12203,12 @@ export type GetApiGuideChannelsResponses = {
                 duration: number;
                 icon?: string;
                 fillerConfig?: {
+                    positions?: {
+                        post?: Array<string>;
+                        tail?: Array<string>;
+                        head?: Array<string>;
+                        pre?: Array<string>;
+                    };
                     fillerListIds?: Array<string>;
                     fillerRepeatCooldownMs?: number;
                     fillerListCooldownOverrides?: {
@@ -16659,6 +16804,7 @@ export type GetApiAutoChannelsPresetsResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;
@@ -16704,6 +16850,7 @@ export type GetApiAutoChannelsPresetsResponses = {
                     types: Array<'head' | 'pre' | 'post' | 'tail' | 'fallback' | 'mid'>;
                     fillerListId: string;
                     fillerOrder: 'shuffle_prefer_short' | 'shuffle_prefer_long' | 'uniform';
+                    reserveMs?: number;
                 }>;
                 midRoll?: {
                     intervalMs?: number;

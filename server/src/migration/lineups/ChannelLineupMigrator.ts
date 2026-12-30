@@ -15,6 +15,7 @@ import {
   CurrentLineupSchemaVersion,
   LineupSchema,
 } from '../../db/derived_types/Lineup.ts';
+import { toBreakPlaces } from '../../services/fillers/slotPlaces.ts';
 import { FileSystemService } from '../../services/FileSystemService.ts';
 import { parseIntOrNull } from '../../util/index.ts';
 import { getFirstValue } from '../../util/json.ts';
@@ -58,6 +59,36 @@ export class ChannelLineupMigrator extends JsonFileMigrator<
     const lineups = await this.channelDB.loadAllRawLineups();
     for (const [channelId, { lineup }] of Object.entries(lineups)) {
       await this.runSingle(channelId, lineup);
+      await this.reservePlaces(channelId);
+    }
+  }
+
+  // Not a schema step: the lineup format is unchanged, and running it again
+  // finds nothing to do.
+  private async reservePlaces(channelId: string): Promise<void> {
+    try {
+      const lineup = await this.channelDB.loadLineup(channelId);
+      const items = toBreakPlaces(lineup.items);
+      if (items) {
+        await fs.writeFile(
+          path.join(
+            this.fileSystemService.backupPath,
+            `${channelId}_lineup_places_${+dayjs()}.json.bak`,
+          ),
+          JSON.stringify(lineup),
+        );
+        await this.channelDB.saveLineup(channelId, { items });
+        this.logger.info(
+          'Reserved break places for the slot fillers of channel %s',
+          channelId,
+        );
+      }
+    } catch (e) {
+      this.logger.error(
+        e,
+        'Could not reserve break places on channel %s',
+        channelId,
+      );
     }
   }
 

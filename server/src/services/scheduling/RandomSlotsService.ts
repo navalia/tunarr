@@ -50,6 +50,7 @@ import {
   deduplicateSlotIds,
   distributeFlex,
   getFillerIteratorsForSlot,
+  longestFillerByList,
   maybeAddPrePostFiller,
   partitionSchedulablePrograms,
   pushOrExtendFlex,
@@ -124,6 +125,7 @@ class ScheduleContext {
             createSlotProgramIterator(slot, programMap, this.#random),
           this.#random,
           getFillerIteratorsForSlot(slot, fillerIterators, seenLinkGroups),
+          longestFillerByList(programMap),
         ),
     );
 
@@ -606,7 +608,6 @@ export class RandomSlotScheduler {
       currSlot,
       paddedProgram,
       slotDuration - paddedProgram.totalDuration,
-      +context.timeCursor,
     );
 
     let totalDuration = paddedProgram.totalDuration;
@@ -631,12 +632,11 @@ export class RandomSlotScheduler {
         currSlot,
         nextPadded,
         slotDuration - totalDuration - nextPadded.totalDuration,
-        +context.timeCursor + totalDuration,
       );
       totalDuration += nextPadded.totalDuration;
     }
 
-    if (!currSlot.hasAnyFillerSettings()) {
+    if (!currSlot.hasBreakPlaces()) {
       return paddedPrograms;
     }
 
@@ -648,12 +648,7 @@ export class RandomSlotScheduler {
     // Fallback filler gets added outside of this method after we've packed the
     // slot as much as possible.
     const remainingTime = currSlot.durationMs! - totalDuration;
-    addHeadAndTailFillerToSlot(
-      remainingTime,
-      currSlot,
-      paddedPrograms,
-      +context.timeCursor,
-    );
+    addHeadAndTailFillerToSlot(remainingTime, currSlot, paddedPrograms);
     return paddedPrograms;
   }
 
@@ -677,22 +672,14 @@ export class RandomSlotScheduler {
         const paddedProgram = this.createPaddedProgram(program);
         paddedPrograms.push(paddedProgram);
 
-        const preFiller = currSlot.getFillerOfType('pre', {
-          slotDuration: -1,
-          timeCursor: +context.timeCursor,
-        });
-
-        if (preFiller) {
-          paddedProgram.filler.pre = preFiller;
+        const pre = currSlot.reserveBreakPlace('pre');
+        if (pre) {
+          paddedProgram.filler.pre = pre;
         }
 
-        const postFilter = currSlot.getFillerOfType('post', {
-          slotDuration: -1,
-          timeCursor: +context.timeCursor,
-        });
-
-        if (postFilter) {
-          paddedProgram.filler.post = postFilter;
+        const post = currSlot.reserveBreakPlace('post');
+        if (post) {
+          paddedProgram.filler.post = post;
         }
 
         currSlot.advanceIterator();
@@ -702,22 +689,14 @@ export class RandomSlotScheduler {
     } while (idx < currSlot.durationSpec.programCount);
 
     if (isNonEmptyArray(paddedPrograms)) {
-      const headFiller = currSlot.getFillerOfType('head', {
-        slotDuration: -1,
-        timeCursor: +context.timeCursor,
-      });
-
-      if (headFiller) {
-        paddedPrograms[0].filler.head = headFiller;
+      const head = currSlot.reserveBreakPlace('head');
+      if (head) {
+        paddedPrograms[0].filler.head = head;
       }
 
-      const tailFilter = currSlot.getFillerOfType('tail', {
-        slotDuration: -1,
-        timeCursor: +context.timeCursor,
-      });
-
-      if (tailFilter) {
-        paddedPrograms[paddedPrograms.length - 1]!.filler.tail = tailFilter;
+      const tail = currSlot.reserveBreakPlace('tail');
+      if (tail) {
+        paddedPrograms[paddedPrograms.length - 1]!.filler.tail = tail;
       }
 
       return paddedPrograms;

@@ -14,8 +14,9 @@ export const useConsolidatePrograms = () => {
 // Filler and content items point at a specific media file whose length is
 // fixed, so only flex and same-channel redirects can be merged.
 function canMerge(a: ChannelProgram, b: ChannelProgram) {
+  // Time reserved for a slot filler stays its own item.
   if (a.type === 'flex' && b.type === 'flex') {
-    return true;
+    return !a.fillerConfig?.positions && !b.fillerConfig?.positions;
   }
 
   return (

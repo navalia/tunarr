@@ -415,6 +415,24 @@ export class FillerAssignmentService {
     return true;
   }
 
+  /**
+   * Builds a channel's schedule again from its saved settings, programs and
+   * seed. Edits made to the lineup by hand are lost.
+   *
+   * @returns false when the channel has no schedule.
+   */
+  rebuildSchedule(channelId: string): Promise<boolean> {
+    return this.lineupLock.run(channelId, async () => {
+      const previous = await this.channelDB.loadChannelAndLineup(channelId);
+      const schedule = previous?.lineup.schedule;
+      if (!previous || !schedule) {
+        return false;
+      }
+      await this.saveSchedule(channelId, previous, schedule);
+      return true;
+    });
+  }
+
   private async saveSchedule(
     channelId: string,
     previous: NonNullable<

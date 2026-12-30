@@ -3257,7 +3257,9 @@ describe('TimeSlotService', () => {
           midnight,
         );
 
-        const fillerItems = result.lineup.filter((p) => p.type === 'filler');
+        const fillerItems = result.lineup.filter(
+          (p) => p.type === 'flex' && p.fillerConfig?.positions?.pre,
+        );
         const contentItems = result.lineup.filter((p) => p.type === 'content');
 
         // We should have at least as many pre-roll filler items as
@@ -3372,7 +3374,10 @@ describe('slot filler placement', () => {
     id?: string;
     duration: number;
     fillerType?: string;
-    fillerConfig?: { origin?: string };
+    fillerConfig?: {
+      origin?: string;
+      positions?: { head?: string[]; tail?: string[] };
+    };
   };
 
   test('head/tail filler is emitted even when every program is padded', async () => {
@@ -3434,14 +3439,17 @@ describe('slot filler placement', () => {
     );
 
     const lineup = result.lineup as LineupItem[];
-    const byType = (t: string) =>
-      lineup.filter((p) => p.type === 'filler' && p.fillerType === t);
+    const byType = (t: 'head' | 'tail') =>
+      lineup.flatMap((p) => {
+        const listIds = p.fillerConfig?.positions?.[t];
+        return listIds ? [listIds] : [];
+      });
 
     expect(byType('head').length).toBeGreaterThan(0);
     expect(byType('tail').length).toBeGreaterThan(0);
-    // Every emitted head/tail should come from the list it was assigned to.
-    expect(byType('head').every((p) => p.id?.startsWith('head-'))).toBe(true);
-    expect(byType('tail').every((p) => p.id?.startsWith('tail-'))).toBe(true);
+    // Every reserved head/tail names the list it was assigned to.
+    expect(byType('head').every((ids) => ids.join() === headList)).toBe(true);
+    expect(byType('tail').every((ids) => ids.join() === tailList)).toBe(true);
   });
 
   test('head filler opens a slot and tail filler closes it, across back-to-back slots', async () => {
@@ -3500,9 +3508,9 @@ describe('slot filler placement', () => {
     const headOffsets: number[] = [];
     const tailOffsets: number[] = [];
     for (const item of lineup) {
-      if (item.type === 'filler' && item.fillerType === 'head') {
+      if (item.fillerConfig?.positions?.head) {
         headOffsets.push(offset);
-      } else if (item.type === 'filler' && item.fillerType === 'tail') {
+      } else if (item.fillerConfig?.positions?.tail) {
         tailOffsets.push(offset);
       }
       offset += item.duration;
@@ -3598,9 +3606,7 @@ describe('slot filler placement', () => {
       );
 
       const lineup = result.lineup as LineupItem[];
-      const headIdx = lineup.findIndex(
-        (p) => p.type === 'filler' && p.fillerType === 'head',
-      );
+      const headIdx = lineup.findIndex((p) => p.fillerConfig?.positions?.head);
       const firstContentIdx = lineup.findIndex((p) => p.type === 'content');
 
       expect(headIdx).toBeGreaterThanOrEqual(0);
@@ -4146,7 +4152,10 @@ describe('mid-roll break budgeting', () => {
     duration: number;
     startOffsetMs?: number;
     fillerType?: string;
-    fillerConfig?: { origin?: string };
+    fillerConfig?: {
+      origin?: string;
+      positions?: { head?: string[]; tail?: string[] };
+    };
   };
 
   type TimedItem = { item: LineupItem; start: number };
